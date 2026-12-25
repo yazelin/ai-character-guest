@@ -6,3 +6,6 @@ video/build/
 現場筆記*.txt
 影片*.txt
 .current-tab
+05-daily/plan.json
+05-daily/state.json*
+05-daily/待確認.md

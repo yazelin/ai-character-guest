@@ -35,6 +35,7 @@ export async function connect(id) {
   ws.onmessage = (e) => { const m = JSON.parse(e.data), j = jobs.get(m.id); if (!j) return; jobs.delete(m.id); m.error ? j.no(Error(m.error.message)) : j.ok(m.result); };
   const send = (method, params = {}) => new Promise((ok, no) => { if (ws.readyState !== 1) return no(Error('分頁關掉了')); jobs.set(++n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params })); });
   const run = async (fn, ...args) => { const r = await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw Error('頁面讀取失敗'); return r.result.value; };
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // 視窗被蓋住時 Chrome 會停止更新畫面，YouTube 就一片空白；這行讓它當作有人在看
   return { send, run, close: () => ws.close() };
 }
 

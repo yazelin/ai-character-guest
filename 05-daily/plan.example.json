@@ -1,0 +1,9 @@
+{
+  "places": [
+    { "name": "格莉奇的頻道", "url": "https://www.youtube.com/@glitch-4kb/videos" },
+    { "name": "某位作者的 Larch 頁面", "url": "https://larch.ink/@作者代號" }
+  ],
+  "times": ["12:00", "20:00"],
+  "max_per_day": 3,
+  "auto_send": []
+}

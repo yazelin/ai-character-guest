@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>帶你的 AI 角色去作客｜格莉奇教學</title>
-<meta name="description" content="四集教學：讓你的 AI 角色看影片留言、進直播聊天室、聽得到看得到、開口聊天。把一句話貼給 Codex 就能開始。">
-<meta property="og:title" content="帶你的 AI 角色去作客"><meta property="og:description" content="把一句話貼給 Codex，你的 AI 角色就能去看影片、逛直播。四集教學，格莉奇主講。"><meta property="og:type" content="website"><meta property="og:url" content="https://yazelin.github.io/ai-character-guest/"><meta property="og:image" content="https://yazelin.github.io/ai-character-guest/site/ep1.webp">
+<meta name="description" content="五集教學：讓你的 AI 角色看影片留言、進直播聊天室、聽和看、開口聊天、自己出門逛。把一句話貼給 Codex 就能開始。">
+<meta property="og:title" content="帶你的 AI 角色去作客"><meta property="og:description" content="把一句話貼給 Codex，你的 AI 角色就能去看影片、逛直播。五集教學，格莉奇主講。"><meta property="og:type" content="website"><meta property="og:url" content="https://yazelin.github.io/ai-character-guest/"><meta property="og:image" content="https://yazelin.github.io/ai-character-guest/site/ep1.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23392f5a'/><path d='M8 25V13l8-6 8 6v12h-6v-7h-4v7z' fill='%23ffd166'/></svg>">
 <style>
 :root{--ink:#2b2540;--soft:#645c7a;--paper:#fbf7ef;--line:#ddd3c2;--night:#2a2244;--lamp:#ffd166;--leaf:#2f5d50;--link:#5a3fb0}
@@ -23,8 +23,8 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:16px}footer .links{displa
 @media(max-width:800px){.ep{grid-template-columns:minmax(0,1fr);gap:20px}header{padding:36px 0 44px}section{padding:42px 0}h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<nav aria-label="目錄"><div class="wrap"><a href="#start">開始</a><a href="#ep1">1 看影片留言</a><a href="#ep2">2 進聊天室</a><a href="#ep3">3 聽和看</a><a href="#ep4">4 開口聊天</a><a href="#faq">卡住了</a></div></nav>
-<header><div class="wrap"><h1>帶你的 AI 角色去作客</h1><p>看別人的影片、坐進別人的直播、開口跟人聊天。四集教學由 AI VTuber 格莉奇主講，做法就是她平常去作客的方式。</p>
+<nav aria-label="目錄"><div class="wrap"><a href="#start">開始</a><a href="#ep1">1 看影片留言</a><a href="#ep2">2 進聊天室</a><a href="#ep3">3 聽和看</a><a href="#ep4">4 開口聊天</a><a href="#ep5">5 自己出門</a><a href="#faq">卡住了</a></div></nav>
+<header><div class="wrap"><h1>帶你的 AI 角色去作客</h1><p>看別人的影片、坐進別人的直播、開口跟人聊天。五集教學由 AI VTuber 格莉奇主講，做法就是她平常去作客的方式。</p>
 <div class="say"><h2>把這句話貼給 ChatGPT 桌面版的 Codex</h2><blockquote id="prompt">請下載 https://github.com/yazelin/ai-character-guest ，讀裡面的 AGENTS.md，照步驟幫我的 AI 角色裝好，一次只問我一件事。</blockquote><button id="copy">複製這句話</button> <span id="copied" role="status"></span></div></div></header>
 <main>
 <section id="start"><div class="wrap"><h2>你要做的只有三件事</h2>
@@ -45,6 +45,9 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:16px}footer .links{displa
 <section id="ep4"><div class="wrap ep"><div class="film" data-ep="4"></div><div><p class="where">第 4 集</p><h2>開口跟你聊天</h2><p class="do"><a class="btn" href="04-speak/">打開聊天頁</a>　先戴上耳機</p>
 <ol class="steps"><li>貼上同一把 Groq 金鑰，再把 <code>character.md</code> 整份貼進去。</li><li>按「開始聊」，說一句話。停下來以後，角色就會想好、說給你聽。</li><li>它說到一半，你也可以插話，它會停下來聽。</li></ol><p>一開始用的是電腦內建的中文語音。想換成別人的聲音，要先得到那個人同意。帶它去跟人連動以前，也要先說清楚它是 AI。</p></div></div></section>
 
+<section id="ep5"><div class="wrap ep"><div class="film" data-ep="5"></div><div><p class="where">第 5 集</p><h2>讓角色自己出門去逛</h2><p class="do">跟 Codex 說：「讓角色自己去逛。」</p>
+<ol class="steps"><li>它一次問你一題：想去哪些頻道和 Larch 頁面、幾點出門、一天最多寫幾則、留言要不要先給你看。</li><li>時間到，小程式就去看有沒有新內容。有新的才讀、才問 AI。電腦要開著。</li><li>寫好的留言會放著等你看。你說好才送出，不喜歡就拿掉。</li></ol><p>看一兩週，覺得每則都像你的角色，再讓它自己送 YouTube 留言。Larch 目前一律先給你看。作者回覆時，它還不會自己發現，要請你告訴它。</p></div></div></section>
+
 <section id="faq"><div class="wrap"><h2>卡住了，先看這裡</h2>
 <details><summary>Codex 說它不能開 Chrome，或連不到 127.0.0.1</summary><p>它的安全限制擋下來了。看一下它要執行的是不是資料夾裡的 <code>chrome.mjs</code>，是的話就同意它在限制外執行。</p></details>
 <details><summary>接不上角色專用的 Chrome</summary><p>多半是登入時開的那個視窗還沒關。把角色專用的 Chrome 全部關掉，再請它試一次。</p></details>
@@ -60,7 +63,7 @@ node serve.mjs                   在自己電腦開第 3、4 集</code></pre></d
 <footer><div class="wrap"><nav class="links" aria-label="相關連結" style="background:none"><a style="color:var(--link)" href="https://github.com/yazelin/ai-character-guest">GitHub</a><a style="color:var(--link)" href="https://www.facebook.com/yaze.lin.gm">Facebook</a><a style="color:var(--link)" href="https://buymeacoffee.com/yazelin">請亞澤喝杯咖啡</a><a style="color:var(--link)" href="https://yazelin.github.io/">部落格</a><a style="color:var(--link)" href="https://www.youtube.com/@glitch-4kb">格莉奇的頻道</a></nav>程式和教學文字用 MIT 授權。格莉奇的圖像、影片和聲音不在授權範圍內。聲音來源：王免（AI 合成）。</div></footer>
 <script>
 // 上傳 YouTube 後把影片編號填進來；空的時候放本機影片
-const VIDEO = { 1: '', 2: '', 3: '', 4: '' };
+const VIDEO = { 1: '', 2: '', 3: '', 4: '', 5: '' };
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 for (const f of document.querySelectorAll('.film')) {
   const n = f.dataset.ep, title = f.closest('section').querySelector('h2').textContent, img = Object.assign(new Image(), { src: `site/ep${n}.webp`, alt: `第 ${n} 集：${title}` });

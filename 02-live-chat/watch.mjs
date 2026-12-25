@@ -3,8 +3,9 @@
 // 第一次先在上一層執行 node chrome.mjs login，登入角色自己的帳號。
 //   node watch.mjs <直播網址>       讀聊天室，該講話時把句子打進輸入框，由你按 Enter 送出
 // 預設用已登入的 Codex（codex exec）想句子。要用別家：設 AI_BASE_URL、AI_API_KEY、AI_MODEL。
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { connect, open } from '../chrome.mjs';
+import { think } from '../think.mjs';
 import { buildPrompt, check, nameOf, shouldAsk } from './chat.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,19 +21,6 @@ export const room = (page) => ({
   // 只打字，不按送出
   async type(text) { if (await page.run((s) => { const b = document.querySelector(s); if (!b || b.innerText.trim()) return false; b.focus(); return true; }, BOX)) await page.send('Input.insertText', { text }); return (await this.box()) === text; },
 });
-
-function codex(prompt) {
-  return new Promise((ok, no) => {
-    const out = path.join(os.tmpdir(), `answer-${process.pid}.txt`), p = spawn('codex', ['exec', '-s', 'read-only', '--skip-git-repo-check', '--color', 'never', '-o', out, '-'], { cwd: os.tmpdir(), stdio: ['pipe', 'ignore', 'ignore'], shell: process.platform === 'win32', timeout: 120000 });
-    p.on('error', () => no(Error('找不到 codex，請先安裝並登入，或改用 API 金鑰'))); p.stdin.on('error', () => {}); p.stdin.end(prompt);
-    p.on('close', (code) => { try { const t = fs.readFileSync(out, 'utf8'); fs.rmSync(out, { force: true }); ok(t); } catch { no(Error(`codex 沒有回答（代碼 ${code}）`)); } });
-  });
-}
-async function api(prompt) {
-  const { AI_BASE_URL: base, AI_API_KEY: key, AI_MODEL: model } = process.env;
-  const r = await fetch(base.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(60000) });
-  if (!r.ok) throw Error('AI 服務回報錯誤 ' + r.status); return (await r.json()).choices[0].message.content;
-}
 
 /** 主迴圈。ask、clock、stop 可以換掉，測試時就不用真的等。 */
 export async function sit({ chat, title, character, rules, ask, notes = () => '', log = console.log, now = Date.now, pause = () => wait(3000), stop = () => false }) {
@@ -63,6 +51,6 @@ async function main([what]) {
   const id = videoId(what); await open(`https://www.youtube.com/watch?v=${id}`); const page = await connect((await open(`https://www.youtube.com/live_chat?is_popout=1&v=${id}`)).id);
   await wait(4000); const file = (f) => fs.readFileSync(path.join(HERE, f), 'utf8').trim(), memo = path.join(HERE, '現場筆記.txt');
   await sit({ chat: room(page), title: (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`).then((r) => r.json()).catch(() => ({}))).title || '（不知道標題）',
-    character: file('../character.md'), rules: file('rules.md'), ask: process.env.AI_API_KEY ? api : codex, notes: () => (fs.existsSync(memo) ? fs.readFileSync(memo, 'utf8').slice(-4000) : '') });
+    character: file('../character.md'), rules: file('rules.md'), ask: think, notes: () => (fs.existsSync(memo) ? fs.readFileSync(memo, 'utf8').slice(-4000) : '') });
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });

@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>教學影片</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1280px;height:720px;overflow:hidden;background:#1d1a2e;font-family:"Noto Sans TC",sans-serif;color:#2b2620}
+#bg{position:absolute;inset:-20px;background:center/cover;filter:blur(7px) brightness(.62)}#her{position:absolute;right:-14px;bottom:0;width:360px;height:506px}
+#ep{position:absolute;right:28px;top:26px;padding:6px 18px;border-radius:99px;background:#ffd166;font-weight:800;font-size:20px}
+#stage{position:absolute;left:36px;top:32px;width:884px;height:530px}.s{position:absolute;inset:0;opacity:0;transition:opacity .35s}.s.on{opacity:1}
+.paper{position:absolute;inset:0;background:#fffaf0;border-radius:14px;box-shadow:0 14px 40px #0007;padding:68px 40px 24px;font-size:29px;line-height:1.8}
+.paper .name{position:absolute;left:0;top:0;right:0;padding:9px 40px;background:#e9dfcc;border-radius:14px 14px 0 0;font-size:19px;font-weight:700;color:#6b5f4c}
+h1{font-size:62px;line-height:1.3;color:#fff;font-weight:900;text-shadow:0 4px 18px #000a}h1 em{font-style:normal;color:#ffd166}
+.big{display:flex;flex-direction:column;justify-content:center;height:100%}.big p{font-size:28px;color:#e8e2ff;margin-top:22px}
+mark{background:none;color:inherit;border-radius:6px;padding:2px 6px;margin:0 -6px;transition:background .3s}.k1 mark.a,.k2 mark.b,.k3 mark.c{background:#ffd98a}
+.card{background:#fffaf0;border-radius:16px;padding:22px 30px;font-size:28px;line-height:1.6;box-shadow:0 10px 30px #0006;margin-bottom:22px}.card small{display:block;font-size:19px;color:#7a6d58;font-weight:700}
+.late{opacity:0;transform:translateY(10px);transition:.4s}.k1 .l1,.k2 .l2,.k3 .l3,.k2 .l1,.k3 .l1,.k3 .l2{opacity:1;transform:none}.dim{opacity:.55}
+.app{position:absolute;inset:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0007;display:grid;grid-template-columns:270px 1fr;font-size:22px}.side{background:#f0eee9;padding:26px 20px;line-height:2;font-size:20px}.side b{display:block;font-size:21px}
+.main{padding:30px 34px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px}.bubble{align-self:flex-end;background:#e3ecff;border-radius:18px;padding:16px 22px;line-height:1.6;max-width:92%;font-size:25px}.note{font-size:17px;color:#7a7a7a}
+.term{position:absolute;inset:0;background:#14161c;border-radius:14px;padding:30px 36px;font:25px/1.8 "Noto Sans Mono CJK TC","Noto Sans TC",monospace;color:#dfe6ee;box-shadow:0 14px 40px #0007}.term i{font-style:normal;color:#8fd6b4}.bad{color:#ffb4a2;font-weight:700}
+.stamp{position:absolute;right:34px;bottom:30px;font-size:44px;font-weight:900;color:#d8412f;border:6px solid;border-radius:14px;padding:4px 24px;transform:rotate(-7deg)}
+#cap{position:absolute;left:36px;bottom:30px;width:884px;min-height:74px;display:grid;place-items:center;text-align:center;padding:12px 26px;border-radius:14px;background:#120f22e6;color:#fff;font-size:29px;line-height:1.4;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+#credit{position:absolute;right:24px;top:76px;color:#fff;font-size:17px;text-align:right;text-shadow:0 1px 6px #000;opacity:0;transition:.4s}#credit.on{opacity:1}
+</style></head><body><div id="bg"></div><canvas id="pet" style="position:absolute;left:-4000px;width:1280px;height:720px"></canvas><canvas id="her" width="1080" height="1518"></canvas>
+<div id="stage">
+<div class="s" id="open"><div class="big"><h1>看完別人的影片，<br>留一則<em>讓作者開心</em>的留言</h1><p>教你的 AI 角色去別人家作客　・　檔案在影片說明欄</p></div></div>
+<div class="s" id="why"><div style="padding-top:60px"><div class="card dim"><small>沒看也會寫</small>做得好棒！加油！</div><div class="card late l1"><small>真的有看</small>旁邊那圈<b>油漬</b>你沒有漆掉。那是奶奶轉旋鈕的位置，留著真好。</div></div></div>
+<div class="s" id="character"><div class="paper"><div class="name">character.md</div>名字：小霧<br><mark class="a">是誰：住在舊書店閣樓的 AI 貓頭鷹</mark><br><mark class="a">說話方式：短句、好奇，喜歡從小地方開始講</mark><br>喜歡：有生活感的小細節、舊東西<br><mark class="a">不做的事：不裝專家、不替作者打分數</mark><p class="late l1" style="margin-top:22px;font-weight:800;color:#a5480f">整份換成你的角色</p></div></div>
+<div class="s" id="video"><div class="paper"><div class="name">example/video.txt（虛構的示範影片）</div><b>標題</b>：我把奶奶的收音機修好了<br><b>說明</b>：花了三個週末，換了電容和旋鈕<br><mark class="a"><b>逐字稿</b>：</mark><br><mark class="a">[0:18] 打開以後，裡面有一張小紙條……</mark><br><mark class="a">[0:41] 後來決定留著旁邊這圈油漬</mark><br><mark class="a">[1:30] 換完電容，第一個收到的是氣象報告</mark></div></div>
+<div class="s" id="codex"><div class="app"><div class="side"><b>ai-character-guest</b>AGENTS.md<br>character.md<br>01-watch-then-comment</div><div class="main"><div class="late l1 bubble">請照 AGENTS.md，幫我的角色替 example/video.txt 寫一則留言。</div><div class="note">示意畫面，實際長相依你的版本而定</div></div></div></div>
+<div class="s" id="proof"><div style="padding-top:20px"><div class="card late l1"><small>它先抄的一句</small><mark class="b">裡面有一張小紙條，寫著民國七十四年換過一次燈泡</mark></div><div class="card late l2"><small>程式去逐字稿裡找</small>[0:05] 這台收音機放在奶奶家的廚房三十年了。<br>[0:18] 打開以後，<mark class="b c" style="background:#ffd98a">裡面有一張小紙條，寫著民國七十四年換過一次燈泡</mark>。</div><div class="card late l3" style="padding:14px 30px">有找到：過關　　沒找到：重寫</div></div></div>
+<div class="s" id="fake"><div class="term"><div class="late l1"><i>回答裡抄的那句</i><br>奶奶以前在電台當播音員<br><br>$ python3 comment.py check example/video.txt 回答.txt</div><div class="late l2 bad"><br>先不要用這則留言：<br>- 它抄的那句在逐字稿裡找不到，可能是編的</div><div class="late l2 stamp">抓到了</div></div></div>
+<div class="s" id="pass"><div style="padding-top:50px"><div class="card"><small>小霧的留言（Codex 實際寫的）</small>我好喜歡那張記著民國七十四年換過燈泡的小紙條。這回換了電容和旋鈕，你也有留一張小紙條在裡面嗎？</div><div class="card late l1" style="padding:16px 30px">像不像你的角色？</div><div class="card late l2" style="padding:16px 30px">作者看到會開心嗎？</div></div></div>
+<div class="s" id="remember"><div class="paper"><div class="name">character.md</div>記得的事：<br><mark class="a b">- 看過〈我把奶奶的收音機修好了〉</mark><br><mark class="a b">- 我說很喜歡那張小紙條，還問作者有沒有也留一張</mark><div class="late l1" style="margin-top:34px;padding:16px 22px;background:#e6f0e2;border-radius:12px"><b>作者回你</b>：有喔！我寫了換零件的日期。</div></div></div>
+<div class="s" id="end"><div class="big"><h1><em>沒有想說的，</em><br>就不用留。</h1><p class="late l2" style="font-size:34px;font-weight:800">下一集：進直播聊天室<br><span style="font-size:24px;font-weight:500">教學資料夾在影片說明欄</span></p></div></div>
+</div><div id="ep">第 1 集</div><div id="credit">聲音來源：王免（AI 合成）</div><div id="cap"></div>
+<script type="module">
+import { mountLabPet } from '/live/lab-pet.js';
+const $ = (i) => document.getElementById(i), wait = (ms) => new Promise((r) => setTimeout(r, ms)), lines = await (await fetch('/lines.json')).json(), A = '/live/show/lab/assets/', as = await (await fetch(A + 'assets.json')).json();
+$('bg').style.backgroundImage = `url(${new URL(as.img.room_warm || Object.entries(as.img).find(([k]) => /room/.test(k))[1], location.origin + A).href})`;
+const h = await mountLabPet($('pet'), { pet: true }), L = window.LAB.live, g = $('her').getContext('2d');
+(function paint() { g.clearRect(0, 0, 1080, 1518); const k = Math.min(1080 / 524, 1518 / 590); g.drawImage($('pet'), 756, 130, 524, 590, (1080 - 524 * k) / 2, 1518 - 590 * k, 524 * k, 590 * k); requestAnimationFrame(paint); })();
+const ctx = new AudioContext({ sampleRate: 48000 }); await ctx.resume(); const bufs = {};
+for (const [id, ls] of lines) for (let i = 0; i < ls.length; i++) bufs[`${id}-${i}`] = await ctx.decodeAudioData(await (await fetch(`/wav/${id}-${i}.wav`)).arrayBuffer());
+const an = ctx.createAnalyser(); an.fftSize = 512; an.connect(ctx.destination); const f = new Float32Array(512); let on = false;
+setInterval(() => { if (!on) return; an.getFloatTimeDomainData(f); let e = 0; for (const x of f) e += x * x; L.setLevel(Math.min(1, Math.sqrt(e / 512) * 5)); }, 33);
+const mood = { open: 'smile', pass: 'smile', end: 'smile' };
+await fetch('/ready'); while (!(await (await fetch('/go')).json())) await wait(100);
+await wait(100); const cues = [], t0 = ctx.currentTime;
+for (const [id, ls] of lines) {
+  document.querySelector('.s.on')?.classList.remove('on'); $(id).classList.add('on'); if (mood[id]) h.emote(mood[id], 3500); if (id === 'end') $('credit').classList.add('on'); await wait(350);
+  for (let i = 0; i < ls.length; i++) {
+    if (i) $(id).classList.add(`k${i}`); $('cap').textContent = ls[i]; const b = bufs[`${id}-${i}`], s = ctx.createBufferSource(); s.buffer = b; s.connect(an); const done = new Promise((r) => { s.onended = r; }); const at = ctx.currentTime - t0; on = true; L.talk(true); s.start(); await done; on = false; L.setLevel(0); L.talk(false); cues.push([at, ctx.currentTime - t0, ls[i]]);
+    await wait(i === ls.length - 1 ? 500 : 220);
+  }
+  if (id === 'character') $(id).classList.add('k1');
+}
+await wait(1500); await fetch('/done', { method: 'POST', body: JSON.stringify(cues) });
+</script></body></html>

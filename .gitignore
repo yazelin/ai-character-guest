@@ -3,3 +3,6 @@ __pycache__/
 .env
 回答*.txt
 video/build/
+現場筆記*.txt
+影片*.txt
+.current-tab

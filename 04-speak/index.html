@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>開口聊天</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../room.css"></head><body><main>
+<h1>開口聊天</h1><p>你說一句，角色想好就用聲音回你。你一開口，它會馬上停下來聽。請戴耳機，不然它會聽到自己。</p>
+<label for="key">Groq 金鑰</label><input id="key" type="password" autocomplete="off" placeholder="gsk_ 開頭"><small>只留在這個分頁，關掉就沒了。你說的話會送到 Groq 處理。</small>
+<label for="who">角色設定（把 character.md 整份貼進來）</label><textarea id="who"></textarea>
+<label for="voice">聲音</label><select id="voice" style="font:inherit;padding:10px;max-width:100%"></select>
+<button id="start">開始聊</button><button id="stop" class="plain" disabled>停止</button>
+<div id="state" role="status">還沒開始</div><ul id="log" aria-label="對話"></ul>
+</main><script type="module">
+import { listen, hear, chat, clock } from '../room.js';
+import { createTalk } from './talk.js';
+const $ = (i) => document.getElementById(i); let mic = null, unhear = null, talk = null;
+const state = (t, bad) => { $('state').textContent = t; $('state').className = bad ? 'bad' : ''; };
+const add = (who, text) => { const li = document.createElement('li'), t = document.createElement('time'), b = document.createElement('b'); t.textContent = clock(); b.textContent = who; li.append(t, b, text); $('log').append(li); li.scrollIntoView({ block: 'nearest' }); };
+let voices = []; const load = () => { voices = speechSynthesis.getVoices().filter((v) => /^zh/i.test(v.lang)).sort((a, b) => /TW|Hant/i.test(b.lang) - /TW|Hant/i.test(a.lang)); $('voice').replaceChildren(...voices.map((v, i) => new Option(`${v.name}（${v.lang}）`, i))); }; load(); speechSynthesis.onvoiceschanged = load;
+const speak = (text) => new Promise((ok) => { const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; if (voices[$('voice').value]) u.voice = voices[$('voice').value]; u.onend = u.onerror = ok; speechSynthesis.speak(u); });
+function stop() { unhear?.(); mic?.getTracks().forEach((t) => t.stop()); talk?.interrupt(); mic = unhear = null; $('start').disabled = false; $('stop').disabled = true; state('停止了'); }
+$('start').onclick = async () => {
+  const key = $('key').value.trim(), who = $('who').value.trim(); if (!key) return state('先貼上 Groq 金鑰', true); if (!who) return state('先貼上角色設定', true); if (!voices.length) return state('這台電腦沒有中文語音，請先到系統設定安裝', true);
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { return state('沒有拿到麥克風', true); }
+  talk = createTalk({ who, hear: (b) => hear(key, b), think: (m) => chat(key, m, undefined, 160), speak, hush: () => speechSynthesis.cancel(), say: add, state });
+  unhear = await listen(mic, { quiet: 0.8, onStart: talk.interrupt, onCut: talk.turn }); $('start').disabled = true; $('stop').disabled = false; state('輪到你說');
+};
+$('stop').onclick = stop;
+</script></body></html>

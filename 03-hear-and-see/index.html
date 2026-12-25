@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>現場筆記：聽得到、看得到</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../room.css"></head><body><main>
+<h1>現場筆記</h1><p>選一個正在看直播的分頁，這裡會把聽到的話和看到的畫面記成文字，給你的 AI 角色看。</p>
+<label for="key">Groq 金鑰</label><input id="key" type="password" autocomplete="off" placeholder="gsk_ 開頭"><small>只留在這個分頁，關掉就沒了。直播的聲音和截圖會送到 Groq 處理。</small>
+<label for="names">今天會出現的名字（可以不填）</label><input id="names" placeholder="例如：阿杉、小滿、收音機">
+<button id="start">選分頁，開始聽</button><button id="stop" class="plain" disabled>停止</button><button id="copy" class="plain" disabled>複製最近 5 分鐘</button><button id="save" class="plain">自動存成檔案</button>
+<div id="state" role="status">還沒開始</div><ul id="log" aria-label="現場筆記"></ul><video id="view" muted playsinline hidden></video>
+</main><script type="module">
+import { listen, hear, see, snapshot, clock } from '../room.js';
+const $ = (i) => document.getElementById(i), notes = []; let file = null, writing = Promise.resolve(); let stream = null, unhear = null, timer = 0;
+const state = (t, bad) => { $('state').textContent = t; $('state').className = bad ? 'bad' : ''; };
+function add(kind, text) { if (!text) return; const n = { at: Date.now(), kind, text }; notes.push(n); const li = document.createElement('li'), t = document.createElement('time'), b = document.createElement('b'); t.textContent = clock(); b.textContent = kind; li.append(t, b, text); $('log').append(li); li.scrollIntoView({ block: 'nearest' }); $('copy').disabled = false; store(); }
+const recent = () => '現場筆記：\n' + notes.filter((n) => Date.now() - n.at < 300000).map((n) => `[${clock(new Date(n.at))}] ${n.kind}：${n.text}`).join('\n');
+function store() { if (file) writing = writing.then(async () => { const w = await file.createWritable(); await w.write(recent()); await w.close(); }).catch(() => { file = null; state('檔案寫不進去，請重新選一次', true); }); }
+const guard = async (work) => { try { await work(); if (stream) state('正在聽'); } catch (e) { state(e.message, true); } };
+async function look() { const j = snapshot($('view')); if (j) await guard(async () => add('看到', await see($('key').value.trim(), j))); if (stream) timer = setTimeout(look, 20000); }
+function stop(text = '停止了') { clearTimeout(timer); unhear?.(); stream?.getTracks().forEach((t) => t.stop()); stream = unhear = null; $('view').hidden = true; $('start').disabled = false; $('stop').disabled = true; state(text); }
+$('start').onclick = async () => {
+  if (!$('key').value.trim()) return state('先貼上 Groq 金鑰', true);
+  let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false } }); } catch { return state('沒有選分頁', true); }
+  if (!s.getAudioTracks().length) { s.getTracks().forEach((t) => t.stop()); return state('沒有拿到聲音。請選「分頁」，並打開「分享分頁音訊」', true); }
+  stream = s; s.getVideoTracks()[0].onended = () => stop('分享結束了'); $('start').disabled = true; $('stop').disabled = false; state('正在聽');
+  $('view').srcObject = s; $('view').hidden = false; await $('view').play();
+  unhear = await listen(s, { onCut: (b) => guard(async () => add('聽到', await hear($('key').value.trim(), b, $('names').value))) }); look();
+};
+$('stop').onclick = () => stop();
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(recent()); state('複製好了，貼給你的 AI'); } catch { state('瀏覽器不讓我複製，請自己選取文字', true); } };
+$('save').onclick = async () => {
+  if (!window.showSaveFilePicker) return state('這個瀏覽器不能自動存檔，請用電腦版 Chrome 或 Edge', true);
+  try { file = await showSaveFilePicker({ suggestedName: '現場筆記.txt' }); store(); state('會一直存到 ' + file.name); } catch { /* 按了取消 */ }
+};
+</script></body></html>

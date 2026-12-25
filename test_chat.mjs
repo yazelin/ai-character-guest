@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { called, check, shouldAsk, GAP } from './02-live-chat/chat.mjs'; import { sit, videoId } from './02-live-chat/watch.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { called, check, shouldAsk, GAP } from './03-live-chat/chat.mjs'; import { sit, videoId } from './03-live-chat/watch.mjs';
 const T = new Date('2026-12-25T21:00:00').getTime(), m = (min, name, text, x = {}) => ({ id: `${min}${name}${text}`, at: T + min * 60000, name, text, ...x });
 const room = [m(0, '我', '晚安，我來看修收音機', { mine: true }), m(6, '小滿', '這顆旋鈕是原本的嗎'), m(7, '阿杉', '有一點歪，我捨不得丟', { owner: true }), m(8, '小滿', '小霧你覺得要留歪的嗎')];
 const a = (say, to = '小霧你覺得要留歪的嗎') => JSON.stringify({ reply_to: to, say }), bad = (say, word, to) => assert.match(check({ answer: a(say, to), room }).problems.join(), new RegExp(word));
@@ -13,6 +13,12 @@ test('坐著看：有人叫才問，草稿等人按送出，送出後記成自�
   let t = T, i = 0, box = '', log = []; const all = [m(-5, '胖丁', '開台了')]; const steps = { 5: () => all.push(m(1, '小滿', '小霧在嗎')), 9: () => { all.push({ ...m(2, '霧', box) }); box = ''; }, 12: () => all.push(m(3, '胖丁', '哈哈')) };
   const chat = { read: async () => structuredClone(all), box: async () => box, type: async (s) => { box = s; return true; } };
   const r = await sit({ chat, title: '修收音機', character: '名字：小霧', rules: '', ask: async (p) => (p.includes('小霧在嗎') ? a('在，我在看旋鈕', '小霧在嗎') : a('', '')), log: (x) => log.push(x), now: () => t, pause: async () => { t += 15000; steps[++i]?.(); }, stop: () => i >= 20 });
-  assert.deepEqual(r, { looks: 20, asks: 2 }); assert.ok(log.some((x) => x.startsWith('有人叫我，打好了'))); assert.ok(log.includes('送出了：在，我在看旋鈕'));
+  assert.deepEqual(r, { looks: 20, asks: 2, sent: 1 }); assert.ok(log.some((x) => x.startsWith('有人叫我，打好了'))); assert.ok(log.includes('送出了：在，我在看旋鈕'));
 });
 test('網址', () => { assert.equal(videoId('https://www.youtube.com/live/abcdefghijk?si=1'), 'abcdefghijk'); assert.throws(() => videoId('https://example.com')); });
+test('自己運作：聽到主播叫名字就回，自己送出，不會把自己的話當成別人的', async () => {
+  let t = T, i = 0, box = '', sends = 0, heard = []; const all = [m(-5, '胖丁', '開台了')], log = []; const steps = { 4: () => heard.push({ ...m(1, '', '小霧你覺得這顆旋鈕要換嗎'), heard: true }, { ...m(1, '', '桌上有一台收音機'), seen: true }), 8: () => { all.push(m(2.5, '霧', '留著吧，歪的那邊剛好好轉')); } };
+  const chat = { read: async () => structuredClone(all), box: async () => box, type: async (s) => { box = s; return true; }, send: async () => { sends++; box = ''; } };
+  const r = await sit({ chat, auto: true, extra: () => heard.splice(0), title: '修收音機', character: '名字：小霧', rules: '', ask: async (p) => (p.includes('（直播裡有人說，可能聽錯字）：小霧') ? a('留著吧，歪的那邊剛好好轉', '小霧你覺得這顆旋鈕要換嗎') : a('', '')), log: (x) => log.push(x), now: () => t, pause: async () => { t += 15000; steps[++i]?.(); }, stop: () => i >= 14 });
+  assert.equal(sends, 1); assert.equal(r.sent, 1); assert.equal(r.asks, 2, log.join());
+});

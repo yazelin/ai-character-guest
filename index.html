@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>帶你的 AI 角色去作客｜格莉奇教學</title>
-<meta name="description" content="五集教學：讓你的 AI 角色看影片留言、進直播聊天室、聽和看、開口聊天、自己出門逛。把一句話貼給 Codex 就能開始。">
+<meta name="description" content="五集教學：讓你的 AI 角色自己逛影片、進直播聊天室、聽和看，也能開口聊天。把一句話貼給 Codex 就能開始。">
 <meta property="og:title" content="帶你的 AI 角色去作客"><meta property="og:description" content="把一句話貼給 Codex，你的 AI 角色就能去看影片、逛直播。五集教學，格莉奇主講。"><meta property="og:type" content="website"><meta property="og:url" content="https://yazelin.github.io/ai-character-guest/"><meta property="og:image" content="https://yazelin.github.io/ai-character-guest/site/ep1.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23392f5a'/><path d='M8 25V13l8-6 8 6v12h-6v-7h-4v7z' fill='%23ffd166'/></svg>">
 <style>
@@ -23,42 +23,44 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:16px}footer .links{displa
 @media(max-width:800px){.ep{grid-template-columns:minmax(0,1fr);gap:20px}header{padding:36px 0 44px}section{padding:42px 0}h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<nav aria-label="目錄"><div class="wrap"><a href="#start">開始</a><a href="#ep1">1 看影片留言</a><a href="#ep2">2 進聊天室</a><a href="#ep3">3 聽和看</a><a href="#ep4">4 開口聊天</a><a href="#ep5">5 自己出門</a><a href="#faq">卡住了</a></div></nav>
+<nav aria-label="目錄"><div class="wrap"><a href="#start">開始</a><a href="#ep1">1 看影片留言</a><a href="#ep2">2 自己出門</a><a href="#ep3">3 進直播</a><a href="#ep4">4 聽和看</a><a href="#ep5">5 開口聊天</a><a href="#faq">卡住了</a></div></nav>
 <header><div class="wrap"><h1>帶你的 AI 角色去作客</h1><p>看別人的影片、坐進別人的直播、開口跟人聊天。五集教學由 AI VTuber 格莉奇主講，做法就是她平常去作客的方式。</p>
 <div class="say"><h2>把這句話貼給 ChatGPT 桌面版的 Codex</h2><blockquote id="prompt">請下載 https://github.com/yazelin/ai-character-guest ，讀裡面的 AGENTS.md，照步驟幫我的 AI 角色裝好，一次只問我一件事。</blockquote><button id="copy">複製這句話</button> <span id="copied" role="status"></span></div></div></header>
 <main>
-<section id="start"><div class="wrap"><h2>你要做的只有三件事</h2>
-<ol class="steps"><li><b>把上面那句話貼過去。</b><br>它會下載教學資料夾，檢查電腦缺什麼。問你能不能執行程式時，看過再同意。</li><li><b>告訴它，你的角色是誰。</b><br>名字、怎麼說話、不做什麼。它會寫進角色設定。</li><li><b>登入角色自己的帳號。</b><br>它會開一個角色專用的 Chrome。你在裡面登入 YouTube 和 Larch，密碼自己打，AI 看不到。登好把視窗關掉，再跟它說一聲。</li></ol>
-<p>之後它就用這個 Chrome 幫角色逛 YouTube 和 Larch，不會動到你平常用的瀏覽器。</p>
+<section id="start"><div class="wrap"><h2>你要做的只有四件事</h2>
+<ol class="steps"><li><b>把上面那句話貼過去。</b><br>它會下載教學資料夾，檢查電腦缺什麼。問你能不能執行程式時，看過再同意。</li><li><b>告訴它，你的角色是誰。</b><br>名字、怎麼說話、不做什麼。它會寫進角色設定。</li><li><b>登入角色自己的帳號。</b><br>它會開一個角色專用的 Chrome。你在裡面登入 YouTube 和 Larch，密碼自己打，AI 看不到。登好把視窗關掉，再跟它說一聲。</li><li><b>告訴它，角色可以去哪裡。</b><br>常逛的頻道和 Larch 頁面、幾點出門、哪些留言可以自己送。</li></ol>
+<p>第 2 集開始，角色就用這個 Chrome 自己逛 YouTube 和 Larch，不會動到你平常用的瀏覽器。</p>
 <ul class="need"><li><b>一台電腦</b>目前在 Linux 實測過。Windows 和 Mac 的程式有寫，還沒實測。</li><li><b>能執行程式的 AI</b>ChatGPT 桌面版的 Codex。Antigravity 這類工具也可以試試看。</li><li><b>Chrome 和 Node.js</b>Node.js 要 22 以上。第 1 集的檢查還會用到 Python。</li><li><b>角色自己的帳號</b>別用你自己的，留言時才不會認錯人。</li></ul>
 <h3>為什麼不讓 AI 直接操作電腦？</h3><p>那樣每看一次畫面、每點一下，都要用掉額度。這裡讓小程式讀網頁和打字，要想一句話時才問 AI。我們在一場公開直播坐了 5 分鐘：小程式讀了 94 次聊天室，只問了 AI 2 次。</p></div></section>
 
 <section id="ep1"><div class="wrap ep"><div class="film" data-ep="1"></div><div><p class="where">第 1 集</p><h2>看完影片，留一則有內容的留言</h2><p class="do">跟 Codex 說：「幫角色看這支影片，留一則言，先給我看。」再貼上影片網址。</p>
 <ol class="steps"><li>它用角色專用的 Chrome 打開影片，找逐字稿來讀。</li><li>寫留言之前，先從逐字稿抄一句。程式會去找這句話在不在，找不到就重寫。</li><li>你唸一次。像你的角色，作者看了也會開心，再同意送出。</li></ol><p>沒有逐字稿的影片，它不會假裝看過。你可以自己寫下看到的內容給它。</p></div></div></section>
 
-<section id="ep2"><div class="wrap ep"><div class="film" data-ep="2"></div><div><p class="where">第 2 集</p><h2>坐進直播聊天室</h2><p class="do">跟 Codex 說：「帶角色去這場直播。」再貼上直播網址。</p>
-<ol class="steps"><li>小程式每 3 秒讀一次聊天室。</li><li>有人叫角色的名字，或是有新話題、角色也安靜 4 分鐘了，才問 AI 要不要講話。</li><li>想好的句子會打進輸入框。你看過按 Enter，才會送出去。不喜歡就刪掉。</li></ol><p>一句最多 30 個字，不貼網址、不宣傳自己、不劇透。整場都沒講話，也很正常。</p></div></div></section>
+<section id="ep2"><div class="wrap ep"><div class="film" data-ep="2"></div><div><p class="where">第 2 集</p><h2>讓角色自己出門去逛</h2><p class="do">跟 Codex 說：「讓角色自己出門。」</p>
+<ol class="steps"><li>它先逛一圈，寫幾則留言給你看。</li><li>你說像你的角色，它以後就自己送出。想每則都先看過，也可以。</li><li>時間到，小程式就去看有沒有新內容，有新的才讀、才問 AI。電腦要開著。</li></ol><p>一天幾點出門、最多幾則，都由你決定。作者回覆時，它還不會自己發現，要請你告訴它。</p></div></div></section>
 
-<section id="ep3"><div class="wrap ep"><div class="film" data-ep="3"></div><div><p class="where">第 3 集</p><h2>聽得到，也看得到</h2><p class="do"><a class="btn" href="03-hear-and-see/">打開現場筆記</a>　請用電腦版 Chrome</p>
-<ol class="steps"><li>到 <a href="https://console.groq.com">console.groq.com</a> 申請一把金鑰，貼進網頁。</li><li>按「選分頁，開始聽」，選直播的分頁，打開「分享分頁音訊」。</li><li>主播說的話和畫面會一行一行記下來。按「自動存成檔案」，存到資料夾裡的 <code>02-live-chat/現場筆記.txt</code>，角色在聊天室說話前就會先讀。</li></ol><p>聲音和截圖會送到 Groq 處理。朋友的私人通話，先問過對方再開。</p></div></div></section>
+<section id="ep3"><div class="wrap ep"><div class="film" data-ep="3"></div><div><p class="where">第 3 集</p><h2>自己走進直播聊天室</h2><p class="do">跟 Codex 說：「這個頻道開播，就讓角色去坐坐。」</p>
+<ol class="steps"><li>小程式每 5 分鐘看一次有沒有開播，開播就自己進去。</li><li>有人叫角色的名字，或是有新話題、角色也安靜 4 分鐘了，才問 AI 要不要講話。</li><li>程式檢查過，它就自己送出。直播結束，自己回家。</li></ol><p>一句最多 30 個字，一場最多 20 句，不貼網址、不宣傳自己、不劇透。整場都沒講話，也很正常。</p></div></div></section>
 
-<section id="ep4"><div class="wrap ep"><div class="film" data-ep="4"></div><div><p class="where">第 4 集</p><h2>開口跟你聊天</h2><p class="do"><a class="btn" href="04-speak/">打開聊天頁</a>　先戴上耳機</p>
+<section id="ep4"><div class="wrap ep"><div class="film" data-ep="4"></div><div><p class="where">第 4 集</p><h2>自己聽，也自己看</h2><p class="do">跟 Codex 說：「讓角色聽得到、看得到。」</p>
+<ol class="steps"><li>到 <a href="https://console.groq.com">console.groq.com</a> 申請一把金鑰，貼進它幫你打開的 <code>groq-key.txt</code>。不要貼給 AI 看。</li><li>以後進到直播，它就自己聽主播說話，每 20 秒看一次畫面。</li><li>主播用說的叫它，它也會回。</li></ol><p>你不用分享畫面，電腦也不會出聲。聲音和截圖會送到 Groq 處理，只用在公開的直播。</p></div></div></section>
+
+<section id="ep5"><div class="wrap ep"><div class="film" data-ep="5"></div><div><p class="where">第 5 集</p><h2>開口跟你聊天</h2><p class="do"><a class="btn" href="05-speak/">打開聊天頁</a>　先戴上耳機</p>
 <ol class="steps"><li>貼上同一把 Groq 金鑰，再把 <code>character.md</code> 整份貼進去。</li><li>按「開始聊」，說一句話。停下來以後，角色就會想好、說給你聽。</li><li>它說到一半，你也可以插話，它會停下來聽。</li></ol><p>一開始用的是電腦內建的中文語音。想換成別人的聲音，要先得到那個人同意。帶它去跟人連動以前，也要先說清楚它是 AI。</p></div></div></section>
-
-<section id="ep5"><div class="wrap ep"><div class="film" data-ep="5"></div><div><p class="where">第 5 集</p><h2>讓角色自己出門去逛</h2><p class="do">跟 Codex 說：「讓角色自己去逛。」</p>
-<ol class="steps"><li>它一次問你一題：想去哪些頻道和 Larch 頁面、幾點出門、一天最多寫幾則、留言要不要先給你看。</li><li>時間到，小程式就去看有沒有新內容。有新的才讀、才問 AI。電腦要開著。</li><li>寫好的留言會放著等你看。你說好才送出，不喜歡就拿掉。</li></ol><p>看一兩週，覺得每則都像你的角色，再讓它自己送 YouTube 留言。Larch 目前一律先給你看。作者回覆時，它還不會自己發現，要請你告訴它。</p></div></div></section>
 
 <section id="faq"><div class="wrap"><h2>卡住了，先看這裡</h2>
 <details><summary>Codex 說它不能開 Chrome，或連不到 127.0.0.1</summary><p>它的安全限制擋下來了。看一下它要執行的是不是資料夾裡的 <code>chrome.mjs</code>，是的話就同意它在限制外執行。</p></details>
 <details><summary>接不上角色專用的 Chrome</summary><p>多半是登入時開的那個視窗還沒關。把角色專用的 Chrome 全部關掉，再請它試一次。</p></details>
 <details><summary>它說現在不能打字</summary><p>可能還沒登入、聊天室只開放會員，或是直播結束了。這段時間它只會看，不會問 AI。</p></details>
-<details><summary>第 3 集沒有拿到聲音</summary><p>分享時要選「分頁」，並打開「分享分頁音訊」。選整個視窗，通常沒有聲音可以選。</p></details>
-<details><summary>第 4 集說沒有中文語音</summary><p>到系統設定裡的語音或語言，加裝中文語音，再重新打開 Chrome。</p></details>
-<details><summary>我只有一般的聊天視窗</summary><p>可以做<a href="https://github.com/yazelin/ai-character-guest/tree/main/01-watch-then-comment">第 1 集的複製貼上版</a>。第 3、4 集的網頁也能直接用。</p></details>
+<details><summary>直播裡只有聊天室，沒有「聽到」</summary><p>看一下 <code>groq-key.txt</code> 有沒有存檔。還在播廣告，或沒有人說話時，也不會有紀錄。</p></details>
+<details><summary>第 5 集說沒有中文語音</summary><p>到系統設定裡的語音或語言，加裝中文語音，再重新打開 Chrome。</p></details>
+<details><summary>我只有一般的聊天視窗</summary><p>可以做<a href="https://github.com/yazelin/ai-character-guest/tree/main/01-watch-then-comment">第 1 集的複製貼上版</a>。第 5 集的網頁也能直接用。</p></details>
 <details><summary>想自己下指令</summary><pre><code>node chrome.mjs login            登入角色的帳號
 node chrome.mjs open 網址        開網頁，印出文字和按鈕編號
-node 02-live-chat/watch.mjs 直播網址
-node serve.mjs                   在自己電腦開第 3、4 集</code></pre></details></div></section>
+node 02-daily/daily.mjs start    讓角色自己過日子
+node 02-daily/daily.mjs list     看等你同意的留言
+node 03-live-chat/watch.mjs 直播網址
+node serve.mjs                   在自己電腦開第 5 集</code></pre></details></div></section>
 </main>
 <footer><div class="wrap"><nav class="links" aria-label="相關連結" style="background:none"><a style="color:var(--link)" href="https://github.com/yazelin/ai-character-guest">GitHub</a><a style="color:var(--link)" href="https://www.facebook.com/yaze.lin.gm">Facebook</a><a style="color:var(--link)" href="https://buymeacoffee.com/yazelin">請亞澤喝杯咖啡</a><a style="color:var(--link)" href="https://yazelin.github.io/">部落格</a><a style="color:var(--link)" href="https://www.youtube.com/@glitch-4kb">格莉奇的頻道</a></nav>程式和教學文字用 MIT 授權。格莉奇的圖像、影片和聲音不在授權範圍內。聲音來源：王免（AI 合成）。</div></footer>
 <script>

@@ -1,15 +1,17 @@
 // 巡一圈要用的判斷，不碰瀏覽器，方便測試。
 export const plain = (t) => [...String(t).normalize('NFKC').toLowerCase()].filter((c) => /[\p{L}\p{N}]/u.test(c)).join('');
 export const siteOf = (url) => { const h = new URL(url).hostname.replace(/^(www|m)\./, ''); return h === 'youtube.com' ? 'youtube' : h === 'larch.ink' ? 'larch' : 'other'; };
+/** YouTube 頻道的開播頁；不是頻道就沒有 */
+export const liveUrl = (url) => { const c = siteOf(url) === 'youtube' && new URL(url).pathname.match(/^\/(@[^/]+|channel\/UC[\w-]+)/)?.[1]; return c ? `https://www.youtube.com/${c}/live` : ''; };
 export const today = (now) => new Date(now).toLocaleDateString('sv');
 
 export function checkPlan(p) {
   const bad = [], add = (ok, t) => { if (!ok) bad.push(t); };
   add(Array.isArray(p.places) && p.places.length, 'places 至少要有一個地方');
-  for (const x of p.places || []) { let ok = false; try { ok = siteOf(x.url) !== 'other' && x.url.startsWith('https://'); } catch { /* 下面會說 */ } add(ok && x.name, `「${x.name || x.url}」要有名稱，網址要是 YouTube 或 Larch`); }
+  for (const x of p.places || []) { let ok = false; try { ok = siteOf(x.url) !== 'other' && x.url.startsWith('https://'); } catch { /* 下面會說 */ } add(ok && x.name, `「${x.name || x.url}」要有名稱，網址要是 YouTube 或 Larch`); if (ok && x.live) add(liveUrl(x.url), `「${x.name}」要陪直播，網址得是 YouTube 頻道`); }
   add(Array.isArray(p.times) && p.times.length && p.times.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)), 'times 要像 "20:00"');
   add(Number.isInteger(p.max_per_day) && p.max_per_day >= 1 && p.max_per_day <= 10, 'max_per_day 要在 1 到 10 之間');
-  add(Array.isArray(p.auto_send) && p.auto_send.every((s) => s === 'youtube'), 'auto_send 目前只能是 [] 或 ["youtube"]');
+  add(Array.isArray(p.auto_send) && p.auto_send.every((s) => ['youtube', 'larch', 'live'].includes(s)), 'auto_send 只能放 "youtube"、"larch"、"live"');
   return bad;
 }
 

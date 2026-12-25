@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createCutter, wav } from './room.js'; import { createTalk } from './04-speak/talk.js';
+import { createCutter, wav } from './room.js'; import { createTalk } from './05-speak/talk.js';
 const tone = (s, v = 0.1) => new Float32Array(1600 * s * 10).fill(v), feed = (c, x) => { for (let i = 0; i < x.length; i += 1600) c.push(x.slice(i, i + 1600)); };
 test('安靜 0.8 秒切一句，太短的雜音不送', () => {
   const cuts = []; const c = createCutter({ rate: 16000, onCut: (s) => cuts.push(s.length / 16000) });

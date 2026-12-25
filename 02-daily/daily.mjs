@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 讓角色自己出門逛。照 plan.json 的時間，去看有沒有新內容，有才問 AI，留言先放進待確認清單。
-//   node daily.mjs start         一直開著，時間到就去逛
+//   node daily.mjs start         一直開著：時間到就去逛，你選的頻道開播就去聊天室
 //   node daily.mjs once          現在就去逛一圈
 //   node daily.mjs list          列出等你看的留言
-//   node daily.mjs send <編號>    你同意以後才執行。YouTube 會幫你送出
+//   node daily.mjs send <編號>    你同意以後才執行，會幫你送出
 //   node daily.mjs drop <編號>    不要這則
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { connect, open } from '../chrome.mjs'; import { think } from '../think.mjs';
-import { buildPrompt, check, checkPlan, due, left, pickNew, siteOf, today } from './rounds.mjs';
+import { visitLive } from '../03-live-chat/watch.mjs';
+import { buildPrompt, check, checkPlan, due, left, liveUrl, pickNew, siteOf, today } from './rounds.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), file = (f) => path.join(HERE, f), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const text = (f) => fs.readFileSync(file(f), 'utf8').trim(), stamp = () => new Date().toTimeString().slice(0, 5), log = (t) => console.log(`${stamp()} ${t}`);
@@ -25,7 +26,7 @@ async function visit(url, work) { const tab = await open(url), page = await conn
 
 const until = async (get, ok, tries = 15) => { let v; for (let i = 0; i < tries; i++) { v = await get(); if (ok(v)) break; await wait(1000); } return v; };
 const links = (url) => visit(url, (page) => until(() => page.run((site) => {
-  const want = site === 'youtube' ? /youtube\.com\/(watch\?v=[\w-]{11}|shorts\/[\w-]{11})/ : /larch\.ink\/(@[^/]+\/posts\/[^/?#]+|play\/market\/[^/]+\/[^/?#]+)/, m = new Map();
+  const want = site === 'youtube' ? /youtube\.com\/(watch\?v=[\w-]{11}|shorts\/[\w-]{11})/ : /larch\.ink\/(@[^/]+\/posts\/[^/?#]+|market\?game=[\w-]{36})/, m = new Map();
   for (const a of document.querySelectorAll('main a[href], ytd-app a[href], a[href]')) { const u = a.href.match(want)?.[0]; if (!u) continue; const t = (a.title || a.innerText || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), k = 'https://' + (site === 'youtube' ? 'www.' : '') + u; if (!m.has(k) || t.length > m.get(k).length) m.set(k, t); }
   return [...m].map(([url, title]) => ({ url, title })).slice(0, 60);
 }, siteOf(url)), (l) => l.length));
@@ -61,10 +62,33 @@ export async function postYouTube(page, comment) {
   for (let i = 0; i < 12; i++) { await wait(1000); if (await page.run((c) => [...document.querySelectorAll('ytd-comment-thread-renderer #content-text')].some((e) => e.innerText.trim() === c), comment)) return; }
   throw Error('按了送出，但沒看到留言，請你去影片底下確認，不要重送');
 }
+/** 在 Larch 作品底下留言，用角色自己的登入。送出後重讀一次，看到了才算成功 */
+export async function postLarch(page, comment, game) {
+  const r = await page.run(async (body, target) => {
+    const get = async () => { const r = await fetch('/api/engagement/comments?target=' + encodeURIComponent(target), { credentials: 'include' }); return r.ok ? (await r.json()).comments || [] : null; };
+    const had = await get(); if (!had) return '讀不到留言區'; if (had.some((c) => c.mine)) return '這部作品已經留過言了';
+    const p = await fetch('/api/engagement/comments', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, body, spoiler: false, requestId: crypto.randomUUID() }) });
+    if (p.status === 401 || p.status === 403) return '還沒登入 Larch，或這個帳號不能留言'; if (!p.ok) return `Larch 沒有收下（${p.status}）`;
+    const id = (await p.json().catch(() => null))?.comment?.id; return id && (await get())?.some((c) => c.id === id) ? '' : '送出後沒看到留言，請你去作品底下確認，不要重送';
+  }, comment, 'game:' + game);
+  if (r) throw Error(r);
+}
 async function send(s, d) {
-  if (siteOf(d.url) !== 'youtube') throw Error('Larch 請用 chrome.mjs 打開那一頁，把留言打進去，給使用者看過再送出');
+  const site = siteOf(d.url), game = d.url.match(/game=([\w-]{36})/)?.[1]; if (site === 'larch' && !game) throw Error('這是 Larch 貼文，請用 chrome.mjs 打開那一頁留言');
   d.status = 'sending'; save(s); // 先記下來，中途斷掉也不會重送
-  try { await visit(d.url, (page) => postYouTube(page, d.comment)); d.status = 'sent'; log(`送出了：${d.title}`); } catch (e) { d.status = /不要重送/.test(e.message) ? 'unsure' : 'waiting'; save(s); throw e; } save(s);
+  try { await visit(d.url, (page) => (site === 'youtube' ? postYouTube(page, d.comment) : postLarch(page, d.comment, game))); d.status = 'sent'; log(`送出了：${d.title}`); } catch (e) { d.status = /不要重送/.test(e.message) ? 'unsure' : 'waiting'; save(s); throw e; } save(s);
+}
+
+/** 你選的頻道有沒有開播。查這個不用 AI */
+async function findLive(p, s) {
+  for (const place of p.places.filter((x) => x.live)) {
+    const t = await fetch(liveUrl(place.url), { signal: AbortSignal.timeout(20000) }).then((r) => r.text()).catch(() => ''), id = /"isLiveNow":true/.test(t) && t.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/)?.[1];
+    if (id && !(s.lives ||= []).includes(id)) return { id, name: place.name };
+  }
+}
+async function goLive() {
+  const p = plan(), s = load(), at = await findLive(p, s); if (!at) return; s.lives.push(at.id); save(s); log(`${at.name}開播了，去坐坐。`);
+  const r = await visitLive(at.id, { auto: p.auto_send.includes('live'), log }).catch((e) => log('這場沒坐成：' + e.message)); if (r) log(`從${at.name}的直播回來了，說了 ${r.sent} 句。`);
 }
 
 async function round() {
@@ -92,7 +116,15 @@ async function round() {
 
 async function main([what, id]) {
   if (what === 'once') return void (await round());
-  if (what === 'start') { const p = plan(); log(`開始過日子：每天 ${p.times.join('、')} 出門，去 ${p.places.map((x) => x.name).join('、')}。要停按 Ctrl+C。`); for (;;) { const s = load(), slot = due({ times: plan().times, last: s.last, now: Date.now() }); if (slot) { s.last = slot; save(s); await round(); } await wait(30000); } }
+  if (what === 'start') {
+    const p = plan(), lives = p.places.filter((x) => x.live).map((x) => x.name); log(`開始過日子：每天 ${p.times.join('、')} 出門，去 ${p.places.map((x) => x.name).join('、')}。${lives.length ? `${lives.join('、')}開播就去聊天室。` : ''}要停按 Ctrl+C。`);
+    for (let looked = 0; ; await wait(30000)) {
+      try {
+        const s = load(), slot = due({ times: plan().times, last: s.last, now: Date.now() }); if (slot) { s.last = slot; save(s); await round(); }
+        if (Date.now() - looked > 300000) { looked = Date.now(); await goLive(); } // 每 5 分鐘看一次有沒有開播
+      } catch (e) { log('這次沒弄好，等一下再試：' + e.message); }
+    }
+  }
   const s = load();
   if (what === 'list') { const w = s.drafts.filter((d) => d.status === 'waiting' || d.status === 'unsure'); return console.log(w.map((d) => `${d.id}. ${d.title}${d.status === 'unsure' ? '（不確定有沒有送出）' : ''}\n   ${d.url}\n   ${d.comment}`).join('\n') || '沒有等你看的留言。'); }
   if (what === 'send' || what === 'drop') { const d = s.drafts.find((x) => x.id === Number(id) && x.status === 'waiting'); if (!d) throw Error('找不到這個編號，先用 list 看'); if (what === 'send') return send(s, d); d.status = 'dropped'; save(s); return console.log('拿掉了。'); }

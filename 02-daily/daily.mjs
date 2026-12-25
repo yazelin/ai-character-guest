@@ -25,11 +25,12 @@ function plan() {
 async function visit(url, work) { const tab = await open(url), page = await connect(tab.id); try { await wait(3000); return await work(page); } finally { await page.send('Page.close').catch(() => {}); page.close(); } }
 
 const until = async (get, ok, tries = 15) => { let v; for (let i = 0; i < tries; i++) { v = await get(); if (ok(v)) break; await wait(1000); } return v; };
-const links = (url) => visit(url, (page) => until(() => page.run((site) => {
+// 清單會慢慢載進來，等到連續三次數量都一樣才算載完，不然舊作品下次會被當成新的
+const links = (url) => visit(url, (page) => { let last = 0, same = 0; return until(() => page.run((site) => {
   const want = site === 'youtube' ? /youtube\.com\/(watch\?v=[\w-]{11}|shorts\/[\w-]{11})/ : /larch\.ink\/(@[^/]+\/posts\/[^/?#]+|market\?game=[\w-]{36})/, m = new Map();
   for (const a of document.querySelectorAll('main a[href], ytd-app a[href], a[href]')) { const u = a.href.match(want)?.[0]; if (!u) continue; const t = (a.title || a.innerText || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), k = 'https://' + (site === 'youtube' ? 'www.' : '') + u; if (!m.has(k) || t.length > m.get(k).length) m.set(k, t); }
   return [...m].map(([url, title]) => ({ url, title })).slice(0, 60);
-}, siteOf(url)), (l) => l.length));
+}, siteOf(url)), (l) => { same = l.length && l.length === last ? same + 1 : 0; last = l.length; return same >= 2; }); });
 
 /** 讀一個作品。YouTube 要有逐字稿才算看過 */
 const read = (url) => visit(url, async (page) => {

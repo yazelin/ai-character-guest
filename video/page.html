@@ -29,19 +29,19 @@ const $ = (i) => document.getElementById(i), wait = (ms) => new Promise((r) => s
 $('bg').style.backgroundImage = `url(${new URL(as.img.room_warm || Object.entries(as.img).find(([k]) => /room/.test(k))[1], location.origin + A).href})`;
 const h = await mountLabPet($('pet'), { pet: true }), L = window.LAB.live, g = $('her').getContext('2d');
 (function paint() { g.clearRect(0, 0, 1080, 1518); const k = Math.min(1080 / 524, 1518 / 590); g.drawImage($('pet'), 756, 130, 524, 590, (1080 - 524 * k) / 2, 1518 - 590 * k, 524 * k, 590 * k); requestAnimationFrame(paint); })();
-const ctx = new AudioContext({ sampleRate: 48000 }); await ctx.resume(); const bufs = {};
-for (const [id, ls] of lines) for (let i = 0; i < ls.length; i++) bufs[`${id}-${i}`] = await ctx.decodeAudioData(await (await fetch(`/wav/${id}-${i}.wav`)).arrayBuffer());
-const an = ctx.createAnalyser(); an.fftSize = 512; an.connect(ctx.destination); const f = new Float32Array(512); let on = false;
-setInterval(() => { if (!on) return; an.getFloatTimeDomainData(f); let e = 0; for (const x of f) e += x * x; L.setLevel(Math.min(1, Math.sqrt(e / 512) * 5)); }, 33);
-const mood = { open: 'smile', pass: 'smile', end: 'smile' };
-await fetch('/ready'); while (!(await (await fetch('/go')).json())) await wait(100);
-await wait(100); const cues = [], t0 = ctx.currentTime;
-for (const [id, ls] of lines) {
-  document.querySelector('.s.on')?.classList.remove('on'); $(id).classList.add('on'); if (mood[id]) h.emote(mood[id], 3500); if (id === 'end') $('credit').classList.add('on'); await wait(350);
-  for (let i = 0; i < ls.length; i++) {
-    if (i) $(id).classList.add(`k${i}`); $('cap').textContent = ls[i]; const b = bufs[`${id}-${i}`], s = ctx.createBufferSource(); s.buffer = b; s.connect(an); const done = new Promise((r) => { s.onended = r; }); const at = ctx.currentTime - t0; on = true; L.talk(true); s.start(); await done; on = false; L.setLevel(0); L.talk(false); cues.push([at, ctx.currentTime - t0, ls[i]]);
-    await wait(i === ls.length - 1 ? 500 : 220);
+// 一格一格算：外面每次把時鐘往前撥 1/30 秒再截圖，電腦再忙，影片也不會卡
+const T = await (await fetch(`/timeline/${EP}.json`)).json(), mood = { open: 'smile', pass: 'smile', end: 'smile' }; let at = 0, talking = false;
+window.total = T.total;
+window.step = (n) => {
+  const t = n / 30;
+  for (; at < T.events.length && T.events[at].t <= t; at++) {
+    const e = T.events[at];
+    if (e.page) { document.querySelector('.s.on')?.classList.remove('on'); cur = e.page; $(cur).classList.add('on'); if (mood[cur]) h.emote(mood[cur], 3500); if (cur === 'end') $('credit').classList.add('on'); }
+    else { if (e.k) $(cur).classList.add(`k${e.k}`); $('cap').textContent = e.line; }
   }
-}
-await wait(6000); await fetch('/done', { method: 'POST', body: JSON.stringify(cues) });
+  const on = T.talk.some(([a, b]) => t >= a && t < b); if (on !== talking) L.talk(talking = on); L.setLevel(on ? T.level[n] : 0);
+  // CSS 的淡入淡出也照影片時間走
+  document.body.offsetWidth; for (const a of document.getAnimations()) { a.pause(); a.shown ??= -1000 / 30; a.shown += 1000 / 30; if (a.shown >= a.effect.getComputedTiming().endTime) a.finish(); else a.currentTime = Math.max(0, a.shown); }
+};
+let cur = ''; window.ready = true;
 </script></body></html>

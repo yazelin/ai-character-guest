@@ -43,5 +43,5 @@ for (const [id, ls] of lines) {
     await wait(i === ls.length - 1 ? 500 : 220);
   }
 }
-await wait(1500); await fetch('/done', { method: 'POST', body: JSON.stringify(cues) });
+await wait(6000); await fetch('/done', { method: 'POST', body: JSON.stringify(cues) });
 </script></body></html>

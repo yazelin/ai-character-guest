@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帶你的 AI 角色去作客｜格莉奇教學</title>
+<meta name="description" content="四集教學：讓你的 AI 角色看影片留言、進直播聊天室、聽得到看得到、開口聊天。把一句話貼給 Codex 就能開始。">
+<meta property="og:title" content="帶你的 AI 角色去作客"><meta property="og:description" content="把一句話貼給 Codex，你的 AI 角色就能去看影片、逛直播。四集教學，格莉奇主講。"><meta property="og:type" content="website"><meta property="og:url" content="https://yazelin.github.io/ai-character-guest/"><meta property="og:image" content="https://yazelin.github.io/ai-character-guest/site/ep1.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23392f5a'/><path d='M8 25V13l8-6 8 6v12h-6v-7h-4v7z' fill='%23ffd166'/></svg>">
+<style>
+:root{--ink:#2b2540;--soft:#645c7a;--paper:#fbf7ef;--line:#ddd3c2;--night:#2a2244;--lamp:#ffd166;--leaf:#2f5d50;--link:#5a3fb0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--link)}:focus-visible{outline:3px solid #e08a3c;outline-offset:3px}.wrap{max-width:1040px;margin:auto;padding:0 24px}
+header{background:var(--night);color:#fff;padding:52px 0 60px}header h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:0 0 14px;font-weight:900;text-wrap:balance}header p{max-width:36em;margin:0 0 28px;color:#e0d9f5;font-size:20px}
+.say{background:#fff;color:var(--ink);border-radius:16px;padding:22px 24px;border-left:10px solid var(--lamp)}.say h2{margin:0 0 6px;font-size:19px}.say blockquote{margin:0 0 16px;font-size:20px;line-height:1.75}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 22px;background:var(--leaf);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}.btn.alt{background:#e9e0f8;color:var(--link)}
+h2{font-size:30px;line-height:1.4;margin:0 0 12px}h3{font-size:20px;margin:26px 0 4px}section{padding:56px 0;border-bottom:1px solid var(--line)}p{margin:0 0 14px}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 34px;padding:0;margin:20px 0 0;list-style:none}.need li{padding:14px 0;border-top:3px solid var(--ink)}.need b{display:block}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 54px}ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px}
+.ep{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}.ep .where{color:var(--soft);font-weight:700;margin:0}.ep .do{background:#efe8fb;border-radius:12px;padding:12px 18px;margin:0 0 18px}
+.film{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 center/cover;border:0;padding:0;display:block}.film img,.film video,.film iframe{width:100%;height:100%;display:block;border:0;object-fit:cover}.film span{position:absolute;left:14px;top:14px;background:#1b1530e0;color:#fff;border-radius:10px;padding:8px 16px;font-size:17px}
+pre,code{font-family:"Noto Sans Mono CJK TC",ui-monospace,monospace;font-size:16px}pre{background:var(--night);color:#efeaff;border-radius:12px;padding:16px 18px;overflow-x:auto}code{background:#eee6d8;border-radius:5px;padding:1px 6px}pre code{background:none;padding:0}
+details{border-top:1px solid var(--line);padding:12px 0}summary{font-weight:700;cursor:pointer;font-size:19px}details p{margin:8px 0 6px}
+nav{background:#372d58}nav .wrap{display:flex;flex-wrap:wrap;gap:4px 26px;padding-top:12px;padding-bottom:12px}nav a{color:#fff;text-decoration:none}nav a:hover{text-decoration:underline}
+footer{padding:36px 0 56px;color:var(--soft);font-size:16px}footer .links{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:12px}
+@media(max-width:800px){.ep{grid-template-columns:minmax(0,1fr);gap:20px}header{padding:36px 0 44px}section{padding:42px 0}h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav aria-label="目錄"><div class="wrap"><a href="#start">開始</a><a href="#ep1">1 看影片留言</a><a href="#ep2">2 進聊天室</a><a href="#ep3">3 聽和看</a><a href="#ep4">4 開口聊天</a><a href="#faq">卡住了</a></div></nav>
+<header><div class="wrap"><h1>帶你的 AI 角色去作客</h1><p>看別人的影片、坐進別人的直播、開口跟人聊天。四集教學由 AI VTuber 格莉奇主講，做法就是她平常去作客的方式。</p>
+<div class="say"><h2>把這句話貼給 ChatGPT 桌面版的 Codex</h2><blockquote id="prompt">請下載 https://github.com/yazelin/ai-character-guest ，讀裡面的 AGENTS.md，照步驟幫我的 AI 角色裝好，一次只問我一件事。</blockquote><button id="copy">複製這句話</button> <span id="copied" role="status"></span></div></div></header>
+<main>
+<section id="start"><div class="wrap"><h2>你要做的只有三件事</h2>
+<ol class="steps"><li><b>把上面那句話貼過去。</b><br>它會下載教學資料夾，檢查電腦缺什麼。問你能不能執行程式時，看過再同意。</li><li><b>告訴它，你的角色是誰。</b><br>名字、怎麼說話、不做什麼。它會寫進角色設定。</li><li><b>登入角色自己的帳號。</b><br>它會開一個角色專用的 Chrome。你在裡面登入 YouTube 和 Larch，密碼自己打，AI 看不到。登好把視窗關掉，再跟它說一聲。</li></ol>
+<p>之後它就用這個 Chrome 幫角色逛 YouTube 和 Larch，不會動到你平常用的瀏覽器。</p>
+<ul class="need"><li><b>一台電腦</b>目前在 Linux 實測過。Windows 和 Mac 的程式有寫，還沒實測。</li><li><b>能執行程式的 AI</b>ChatGPT 桌面版的 Codex。Antigravity 這類工具也可以試試看。</li><li><b>Chrome 和 Node.js</b>Node.js 要 22 以上。第 1 集的檢查還會用到 Python。</li><li><b>角色自己的帳號</b>別用你自己的，留言時才不會認錯人。</li></ul>
+<h3>為什麼不讓 AI 直接操作電腦？</h3><p>那樣每看一次畫面、每點一下，都要用掉額度。這裡讓小程式讀網頁和打字，要想一句話時才問 AI。我們在一場公開直播坐了 5 分鐘：小程式讀了 94 次聊天室，只問了 AI 2 次。</p></div></section>
+
+<section id="ep1"><div class="wrap ep"><div class="film" data-ep="1"></div><div><p class="where">第 1 集</p><h2>看完影片，留一則有內容的留言</h2><p class="do">跟 Codex 說：「幫角色看這支影片，留一則言，先給我看。」再貼上影片網址。</p>
+<ol class="steps"><li>它用角色專用的 Chrome 打開影片，找逐字稿來讀。</li><li>寫留言之前，先從逐字稿抄一句。程式會去找這句話在不在，找不到就重寫。</li><li>你唸一次。像你的角色，作者看了也會開心，再同意送出。</li></ol><p>沒有逐字稿的影片，它不會假裝看過。你可以自己寫下看到的內容給它。</p></div></div></section>
+
+<section id="ep2"><div class="wrap ep"><div class="film" data-ep="2"></div><div><p class="where">第 2 集</p><h2>坐進直播聊天室</h2><p class="do">跟 Codex 說：「帶角色去這場直播。」再貼上直播網址。</p>
+<ol class="steps"><li>小程式每 3 秒讀一次聊天室。</li><li>有人叫角色的名字，或是有新話題、角色也安靜 4 分鐘了，才問 AI 要不要講話。</li><li>想好的句子會打進輸入框。你看過按 Enter，才會送出去。不喜歡就刪掉。</li></ol><p>一句最多 30 個字，不貼網址、不宣傳自己、不劇透。整場都沒講話，也很正常。</p></div></div></section>
+
+<section id="ep3"><div class="wrap ep"><div class="film" data-ep="3"></div><div><p class="where">第 3 集</p><h2>聽得到，也看得到</h2><p class="do"><a class="btn" href="03-hear-and-see/">打開現場筆記</a>　請用電腦版 Chrome</p>
+<ol class="steps"><li>到 <a href="https://console.groq.com">console.groq.com</a> 申請一把金鑰，貼進網頁。</li><li>按「選分頁，開始聽」，選直播的分頁，打開「分享分頁音訊」。</li><li>主播說的話和畫面會一行一行記下來。按「自動存成檔案」，存到資料夾裡的 <code>02-live-chat/現場筆記.txt</code>，角色在聊天室說話前就會先讀。</li></ol><p>聲音和截圖會送到 Groq 處理。朋友的私人通話，先問過對方再開。</p></div></div></section>
+
+<section id="ep4"><div class="wrap ep"><div class="film" data-ep="4"></div><div><p class="where">第 4 集</p><h2>開口跟你聊天</h2><p class="do"><a class="btn" href="04-speak/">打開聊天頁</a>　先戴上耳機</p>
+<ol class="steps"><li>貼上同一把 Groq 金鑰，再把 <code>character.md</code> 整份貼進去。</li><li>按「開始聊」，說一句話。停下來以後，角色就會想好、說給你聽。</li><li>它說到一半，你也可以插話，它會停下來聽。</li></ol><p>一開始用的是電腦內建的中文語音。想換成別人的聲音，要先得到那個人同意。帶它去跟人連動以前，也要先說清楚它是 AI。</p></div></div></section>
+
+<section id="faq"><div class="wrap"><h2>卡住了，先看這裡</h2>
+<details><summary>Codex 說它不能開 Chrome，或連不到 127.0.0.1</summary><p>它的安全限制擋下來了。看一下它要執行的是不是資料夾裡的 <code>chrome.mjs</code>，是的話就同意它在限制外執行。</p></details>
+<details><summary>接不上角色專用的 Chrome</summary><p>多半是登入時開的那個視窗還沒關。把角色專用的 Chrome 全部關掉，再請它試一次。</p></details>
+<details><summary>它說現在不能打字</summary><p>可能還沒登入、聊天室只開放會員，或是直播結束了。這段時間它只會看，不會問 AI。</p></details>
+<details><summary>第 3 集沒有拿到聲音</summary><p>分享時要選「分頁」，並打開「分享分頁音訊」。選整個視窗，通常沒有聲音可以選。</p></details>
+<details><summary>第 4 集說沒有中文語音</summary><p>到系統設定裡的語音或語言，加裝中文語音，再重新打開 Chrome。</p></details>
+<details><summary>我只有一般的聊天視窗</summary><p>可以做<a href="https://github.com/yazelin/ai-character-guest/tree/main/01-watch-then-comment">第 1 集的複製貼上版</a>。第 3、4 集的網頁也能直接用。</p></details>
+<details><summary>想自己下指令</summary><pre><code>node chrome.mjs login            登入角色的帳號
+node chrome.mjs open 網址        開網頁，印出文字和按鈕編號
+node 02-live-chat/watch.mjs 直播網址
+node serve.mjs                   在自己電腦開第 3、4 集</code></pre></details></div></section>
+</main>
+<footer><div class="wrap"><nav class="links" aria-label="相關連結" style="background:none"><a style="color:var(--link)" href="https://github.com/yazelin/ai-character-guest">GitHub</a><a style="color:var(--link)" href="https://www.facebook.com/yaze.lin.gm">Facebook</a><a style="color:var(--link)" href="https://buymeacoffee.com/yazelin">請亞澤喝杯咖啡</a><a style="color:var(--link)" href="https://yazelin.github.io/">部落格</a><a style="color:var(--link)" href="https://www.youtube.com/@glitch-4kb">格莉奇的頻道</a></nav>程式和教學文字用 MIT 授權。格莉奇的圖像、影片和聲音不在授權範圍內。聲音來源：王免（AI 合成）。</div></footer>
+<script>
+// 上傳 YouTube 後把影片編號填進來；空的時候放本機影片
+const VIDEO = { 1: '', 2: '', 3: '', 4: '' };
+const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+for (const f of document.querySelectorAll('.film')) {
+  const n = f.dataset.ep, title = f.closest('section').querySelector('h2').textContent, img = Object.assign(new Image(), { src: `site/ep${n}.webp`, alt: `第 ${n} 集：${title}` });
+  if (!VIDEO[n] && !local) { const s = document.createElement('span'); s.textContent = '影片準備中'; f.append(img, s); continue; }
+  const b = document.createElement('button'), s = document.createElement('span'); b.className = 'film'; s.textContent = '播放第 ' + n + ' 集'; b.append(img, s); f.append(b);
+  b.onclick = () => { const v = VIDEO[n] ? Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${VIDEO[n]}?autoplay=1`, allow: 'autoplay; fullscreen; encrypted-media', title }) : Object.assign(document.createElement('video'), { src: `video/build/${n}/out.mp4`, controls: true, autoplay: true }); f.replaceChildren(v); };
+}
+document.getElementById('copy').onclick = async () => { const p = document.getElementById('prompt'), c = document.getElementById('copied'); try { await navigator.clipboard.writeText(p.textContent.trim()); c.textContent = '複製好了，去貼給 Codex'; } catch { getSelection().selectAllChildren(p); c.textContent = '已經選取，請按 Ctrl+C 或 Command+C'; } };
+</script><!-- yz-promo-footer v11 | 三件套+BMC 注意力效果 | https://github.com/yazelin/promo-footer-skill -->
+<script>
+(function(){"use strict";
+if(window.__yzPromoInit)return;window.__yzPromoInit=1;
+/* 開啟計數。只送站名,後端只記「哪天、哪站、幾次」,不存 IP、不設 cookie、不給識別碼。
+   有一半的作品是純靜態沒後端,以前根本不知道有沒有人在用。這行要放在下面那個
+   prefers-reduced-motion 的 return 之前,不然關動畫的人就不會被算到。 */
+try{if(location.hostname==="yazelin.github.io"&&navigator.sendBeacon)navigator.sendBeacon("https://k-rider-api.yazelinj303.workers.dev/hit?s=ai-character-guest")}catch(e){}
+try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
+var REPO="ai-character-guest",INJECT=false,ADDBLOG=true;
+var GH=REPO?"https://github.com/yazelin/"+REPO:"https://github.com/yazelin";
+var LINES=["嘿，這裡這裡，我是咖啡按鈕","我是一顆很努力的按鈕，求被點一下","噓，亞澤不知道我在偷偷拉贊助","你看我跳得這麼賣力，不請一杯嗎？","不請也沒關係，你來玩我就很開心","免費給你玩的，想寵亞澤再說","一杯咖啡，是下一個作品的燃料","你的咖啡會變成下一個作品，真的","咖啡因進入亞澤體內，程式碼就會自己寫完","亞澤說，有人請咖啡他會開心一整天","只是一杯咖啡，但亞澤會記得你","用愛發電中，咖啡因可提升發電效率","覺得好玩嗎？抖內一下下","這個網站沒有廣告，只有我這顆按鈕"];
+var ICONS={blog:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>',gh:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',fb:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>',bmc:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364zm-6.159 3.9c-.862.37-1.84.788-3.109.788a5.884 5.884 0 01-1.569-.217l.877 9.004c.065.78.717 1.38 1.5 1.38 0 0 1.243.065 1.658.065.447 0 1.786-.065 1.786-.065.783 0 1.434-.6 1.499-1.38l.94-9.95a3.996 3.996 0 00-1.322-.238c-.826 0-1.491.284-2.26.613z"/></svg>'};
+var CSS="@keyframes yzIdle{0%,55%,100%{transform:translateY(0)}62%{transform:translateY(-4px)}70%{transform:translateY(0)}78%{transform:translateY(-2px)}84%{transform:translateY(0)}}"+
+".yz-idle{animation:yzIdle 2.6s ease-in-out infinite}"+
+"@keyframes yzHop{0%,100%{transform:translateY(0)}20%{transform:translateY(-6px) scale(1.04)}40%{transform:translateY(0) scale(1)}55%{transform:translateY(-3px)}70%{transform:translateY(0)}}"+
+".yz-hop{animation:yzHop .9s cubic-bezier(.36,.07,.19,.97)}"+
+".yz-bubble{position:fixed;z-index:2147483000;max-width:200px;padding:6px 11px;border-radius:14px;background:#fffdf7;color:#4a3f35;border:1px solid rgba(0,0,0,.1);box-shadow:0 4px 14px rgba(0,0,0,.18);font:13px/1.5 system-ui,-apple-system,'Noto Sans TC',sans-serif;pointer-events:none;opacity:0;transform:translateY(5px);transition:opacity .25s ease,transform .25s ease}"+
+".yz-bubble.yz-on{opacity:1;transform:translateY(0)}"+
+".yz-bubble::after{content:'';position:absolute;left:var(--yz-tail,50%);margin-left:-6px;border:6px solid transparent}"+
+".yz-bubble.yz-above::after{bottom:-6px;border-bottom:0;border-top:6px solid #fffdf7}"+
+".yz-bubble.yz-below::after{top:-6px;border-top:0;border-bottom:6px solid #fffdf7}"+
+".yz-cluster{position:fixed;right:12px;bottom:12px;z-index:2147482999;display:flex;gap:10px}"+
+".yz-cluster a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(22,26,35,.72);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);transition:transform .15s,background .15s}"+
+".yz-cluster a:hover{transform:translateY(-2px);background:rgba(22,26,35,.92)}";
+var bubble,anchor;
+function addCss(){if(document.getElementById("yz-promo-css"))return;var s=document.createElement("style");s.id="yz-promo-css";s.textContent=CSS;document.head.appendChild(s)}
+function inFooter(el){try{return !!(el.closest&&el.closest('footer,nav,[class*="footer"],[id*="footer"]'))}catch(e){return false}}
+function findAnchor(){var as=document.querySelectorAll('a[href*="buymeacoffee.com/yazelin"]');if(!as.length)return null;
+var vis=[],i,r;for(i=0;i<as.length;i++){r=as[i].getBoundingClientRect();if(r.width||r.height)vis.push(as[i])}
+var pool=vis.length?vis:[].slice.call(as);
+for(i=0;i<pool.length;i++)if(inFooter(pool[i]))return pool[i];
+return pool[pool.length-1]}
+function inject(){if(!INJECT||findAnchor()||document.querySelector(".yz-cluster"))return;
+var n=document.createElement("nav");n.className="yz-cluster";n.setAttribute("aria-label","作者連結");
+n.innerHTML='<a href="'+GH+'" target="_blank" rel="noopener" aria-label="GitHub 原始碼" title="GitHub 原始碼">'+ICONS.gh+'</a>'+
+'<a href="https://www.facebook.com/yaze.lin.gm" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">'+ICONS.fb+'</a>'+
+'<a href="https://buymeacoffee.com/yazelin" target="_blank" rel="noopener" aria-label="請亞澤喝杯咖啡 Buy me a coffee" title="請亞澤喝杯咖啡 Buy me a coffee">'+ICONS.bmc+'</a>'+
+(ADDBLOG?'<a class="yz-blog" href="https://yazelin.github.io/" target="_blank" rel="noopener" aria-label="亞澤的部落格" title="亞澤的部落格">'+ICONS.blog+'</a>':'');
+document.body.appendChild(n)}
+function blogLinked(){var as=document.querySelectorAll('a[href^="https://yazelin.github.io"]');for(var i=0;i<as.length;i++){try{if(new URL(as[i].href).pathname==="/")return true}catch(e){}}return false}
+function addBlog(){if(!ADDBLOG||document.querySelector(".yz-blog")||blogLinked()||!inFooter(anchor))return;
+var c=anchor.cloneNode(true);c.classList.remove("yz-hop","yz-idle");c.classList.add("yz-blog");
+c.href="https://yazelin.github.io/";c.setAttribute("aria-label","亞澤的部落格");c.setAttribute("title","亞澤的部落格");
+if(c.querySelector("svg")){var hasText=!!c.textContent.trim();c.innerHTML=ICONS.blog+(hasText?"部落格":"")}else{c.textContent="部落格"}
+anchor.parentNode.insertBefore(c,anchor.nextSibling)}
+function hop(){anchor.classList.remove("yz-hop");void anchor.offsetWidth;anchor.classList.add("yz-hop")}
+var shown=0,MAX_SHOWS=3;
+function say(){if(document.hidden)return;var r=anchor.getBoundingClientRect();if(!r.width&&!r.height)return;if(r.bottom<0||r.top>innerHeight)return;shown++;
+bubble.textContent=LINES[Math.floor(Math.random()*LINES.length)];
+bubble.classList.remove("yz-on","yz-above","yz-below");
+bubble.style.left="0px";bubble.style.top="0px";
+var bw=bubble.offsetWidth,bh=bubble.offsetHeight,cx=r.left+r.width/2;
+var left=Math.max(8,Math.min(cx-bw/2,innerWidth-bw-8));
+var above=r.top-bh-12>=8;
+bubble.style.left=left+"px";
+bubble.style.top=(above?r.top-bh-12:r.bottom+12)+"px";
+bubble.classList.add(above?"yz-above":"yz-below");
+bubble.style.setProperty("--yz-tail",Math.max(12,Math.min(cx-left,bw-12))+"px");
+hop();
+requestAnimationFrame(function(){bubble.classList.add("yz-on")});
+setTimeout(function(){bubble.classList.remove("yz-on")},4200)}
+function start(){addCss();inject();anchor=findAnchor();if(!anchor)return false;
+try{if(getComputedStyle(anchor).display==="inline")anchor.style.display="inline-block"}catch(e){}
+anchor.classList.add("yz-idle");
+anchor.addEventListener("animationend",function(e){if(e.animationName==="yzHop")anchor.classList.remove("yz-hop")});
+try{addBlog()}catch(e){}
+bubble=document.createElement("div");bubble.className="yz-bubble";bubble.setAttribute("aria-hidden","true");document.body.appendChild(bubble);
+window.__yzPromo=say;
+(function loop(first){if(shown>=MAX_SHOWS)return;setTimeout(function(){say();loop(false)},first?18e3+Math.random()*12e3:9e4+Math.random()*9e4)})(true);
+return true}
+function boot(){var tries=0;(function t(){if(start())return;if(++tries<20)setTimeout(t,1500)})()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+</body></html>

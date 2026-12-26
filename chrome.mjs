@@ -27,16 +27,19 @@ async function start() {
 export function webUrl(url) { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw Error('只能開 http 或 https 網址'); return u.href; }
 export async function open(url) { const u = webUrl(url); await start(); const tab = await http('new?' + encodeURIComponent(u), 'PUT'); fs.writeFileSync(NOW, tab.id); return tab; }
 
+/** 開一個空白分頁，可以在網頁載入前先做準備 */
+export async function blank() { await start(); return http('new?about:blank', 'PUT'); }
+
 /** 接上一個分頁。CDP 就是 Chrome 開給程式用的控制口，只開在這台電腦上。 */
 export async function connect(id) {
-  const ws = new WebSocket(`ws://127.0.0.1:${PORT}/devtools/page/${id}`), jobs = new Map(); let n = 0;
+  const ws = new WebSocket(`ws://127.0.0.1:${PORT}/devtools/page/${id}`), jobs = new Map(), ears = new Map(); let n = 0;
   await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(Error('接不上 Chrome')); });
   const drop = () => { for (const j of jobs.values()) j.no(Error('分頁關掉了')); jobs.clear(); }; ws.onclose = drop;
-  ws.onmessage = (e) => { const m = JSON.parse(e.data), j = jobs.get(m.id); if (!j) return; jobs.delete(m.id); m.error ? j.no(Error(m.error.message)) : j.ok(m.result); };
+  ws.onmessage = (e) => { const m = JSON.parse(e.data), j = jobs.get(m.id); if (!j) return void ears.get(m.method)?.(m.params); jobs.delete(m.id); m.error ? j.no(Error(m.error.message)) : j.ok(m.result); };
   const send = (method, params = {}) => new Promise((ok, no) => { if (ws.readyState !== 1) return no(Error('分頁關掉了')); jobs.set(++n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params })); });
   const run = async (fn, ...args) => { const r = await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true, userGesture: true }); if (r.exceptionDetails) throw Error('頁面讀取失敗'); return r.result.value; };
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // 視窗被蓋住時 Chrome 會停止更新畫面，YouTube 就一片空白；這行讓它當作有人在看
-  return { send, run, close: () => ws.close() };
+  return { send, run, on: (method, fn) => ears.set(method, fn), close: () => ws.close() };
 }
 
 

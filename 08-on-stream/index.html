@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>角色直播畫面</title><link rel="icon" href="data:,"><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style></head><body><canvas></canvas><script type="module">
+// 網址後面可以加：?sound=1 讓 OBS 從這裡拿聲音　?caption=0 不要字幕　?bg=00ff00 綠底
+import { makeFace } from '/face.js';
+const q = new URLSearchParams(location.search), c = document.querySelector('canvas'), size = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }; size(); addEventListener('resize', size);
+const bg = q.get('bg'), hasOpen = (await fetch('/open')).ok, face = makeFace(c, { closed: '/closed', open: hasOpen ? '/open' : '', background: /^[0-9a-f]{3,8}$/i.test(bg || '') ? '#' + bg : '', caption: q.get('caption') !== '0' }); let sound = null;
+new EventSource('/events').onmessage = (e) => { const m = JSON.parse(e.data); sound?.pause(); sound = null; if (m.hush) return face.hush(); face.say(m.text, m.mouth); if (q.get('sound') === '1' && m.sound) { sound = new Audio('data:audio/wav;base64,' + m.sound); sound.play().catch(() => {}); } };
+</script></body></html>

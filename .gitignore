@@ -11,3 +11,10 @@ video/build/
 回答*.txt
 影片*.txt
 現場筆記*.txt
+node_modules/
+call/models/
+voice.json
+discord-token.txt
+試聽.wav
+通話紀錄/
+角色圖/

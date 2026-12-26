@@ -1,1 +1,12 @@
-{"type":"module","private":true}
+{
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": { "test": "node --test \"test_*.mjs\"" },
+  "dependencies": {
+    "@discordjs/voice": "0.19.2",
+    "discord.js": "14.29.0",
+    "opusscript": "0.1.1",
+    "sherpa-onnx-node": "2.0.4"
+  }
+}

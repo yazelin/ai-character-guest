@@ -1,0 +1,27 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { createSession, createSplitter } from './call/session.mjs'; import { createBrain } from './call/brain.mjs'; import { speakable, readWav, resample, mouth } from './call/voice.mjs'; import { wav } from './room.js';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), loud = (s) => new Float32Array(16000 * s).fill(0.1);
+function room(o = {}) {
+  const said = [], notes = [], asked = [], rec = []; const s = createSession({ name: '小霧', aliases: ['小物'], people: () => o.people || [{ id: 'a', name: '阿明' }], hear: o.hear || (async () => '你好'), voice: async (t) => ({ samples: loud(0.1), rate: 16000, t }), log() {}, record: (l) => rec.push(l),
+    brain: { note: (l) => notes.push(l), reply: async (q) => { asked.push(q.must); if (o.reply) return o.reply(q); q.onSentence('嗨。'); } }, timing: { must: 40, maybe: 60, gap: 300, ...o.timing },
+    play: async (x, { text, signal }) => { said.push(text); await new Promise((r) => { const t = setTimeout(r, o.long || 20); signal.addEventListener('abort', () => { clearTimeout(t); r(); }); }); } }); return { s, said, notes, asked, rec };
+}
+async function talk(s, id, sec) { for (let i = 0; i < sec * 10; i++) { s.feed(id, loud(0.1)); await wait(100); } }
+const two = [{ id: 'a', name: '阿明' }, { id: 'b', name: '小美' }];
+
+test('一句一句切', () => { const o = []; const c = createSplitter((s) => o.push(s)); for (const x of '你好呀！今天，好嗎？「好。」嗯') c.push(x); c.end(); assert.deepEqual(o, ['你好呀！', '今天，好嗎？', '「好。」', '嗯']); });
+test('只有兩個人：講完就回，而且知道是誰', async () => { const { s, said, notes } = room(); await talk(s, 'a', 0.6); await wait(1300); s.stop(); assert.deepEqual(said, ['嗨。']); assert.equal(notes[0], '阿明：你好'); });
+test('三個人：叫名字（聽錯的寫法也算）一定回', async () => { const { s, asked } = room({ people: two }); s.take('a', '小物你覺得呢'); await wait(100); s.stop(); assert.deepEqual(asked, [true]); });
+test('三個人沒叫到：可以不說，而且不會一直插嘴', async () => { const { s, asked } = room({ people: two }); s.take('a', '今天好冷'); await wait(150); s.take('b', '對呀'); await wait(100); s.stop(); assert.deepEqual(asked, [false]); });
+test('有人插話就停嘴，也記得說到哪', async () => { const { s, said, notes } = room({ long: 5000, hear: async () => '', reply: async (q) => { q.onSentence('第一句。'); q.onSentence('第二句。'); } }); s.take('a', '說個故事'); await wait(150); await talk(s, 'a', 1.1); await wait(150); s.stop(); assert.deepEqual(said, ['第一句。']); assert.ok(notes.some((n) => n.includes('說到「第一句。」就被打斷'))); });
+test('短短的「嗯嗯」不打斷', async () => { const { s, said } = room({ long: 700, hear: async () => '', reply: async (q) => { q.onSentence('第一句。'); q.onSentence('第二句。'); } }); s.take('a', '說個故事'); await wait(100); await talk(s, 'a', 0.3); await wait(1500); s.stop(); assert.equal(said.length, 2); });
+test('還在想，對方又補一句：舊的丟掉重想', async () => { let n = 0; const { s, said } = room({ reply: async (q) => { const i = ++n; await wait(150); if (!q.signal.aborted) q.onSentence(`第${i}次。`); } }); s.take('a', '我想問'); await wait(60); s.take('a', '你幾歲'); await wait(500); s.stop(); assert.deepEqual(said, ['第2次。']); });
+test('叫它安靜就安靜，叫它回來才說', async () => { const { s, said } = room(); s.take('a', '小霧先安靜'); s.take('a', '哈哈'); await wait(120); assert.equal(said.length, 0); s.take('a', '小霧可以說話了'); await wait(150); s.stop(); assert.equal(said.length, 1); });
+test('兩個 AI 不會聊個沒完', async () => { const { s, asked } = room({ people: [{ id: 'x', name: '小咪', ai: true }] }); for (let i = 0; i < 10; i++) { s.take('x', '然後呢'); await wait(110); } s.stop(); assert.equal(asked.length, 6); });
+test('說過別聽我的人，不聽也不記', async () => { const { s, notes } = room(); s.ignore('a'); await talk(s, 'a', 0.5); await wait(900); s.stop(); assert.equal(notes.length, 0); });
+test('直播留言：都記得，叫到名字才開口，還會隔一段時間', async () => { const { s, said, notes } = room(); assert.equal(s.comment('路人', '好可愛'), false); assert.equal(s.comment('路人', '小霧唱歌'), true); await wait(120); assert.equal(s.comment('路人', '小霧再唱'), false); s.stop(); assert.equal(said.length, 1); assert.equal(notes.length, 3); });
+test('腦：安靜就不出聲，新的話只送一次', async () => { const got = []; let out = '[安靜]'; const b = await createBrain({ character: '小霧', scene: '測試', engine: { ask: async (t, { onText }) => { got.push(t); for (const x of out) onText(x); }, stop() {} } }); const said = [], ask = (must) => b.reply({ must, signal: new AbortController().signal, onSentence: (s) => said.push(s) });
+  b.note('阿明：嗨'); await ask(false); out = '嗨呀！你好。'; b.note('阿明：在嗎'); await ask(true); assert.deepEqual(said, ['嗨呀！', '你好。']); assert.ok(got[0].includes('可以不說') && !got[1].includes('阿明：嗨')); });
+test('念之前整理', () => { assert.equal(speakable('（揮手）「角色」在 larch～好嗎？', { 好嗎: '好ㄇ' }), '腳色在 拉曲，好ㄇ？'); assert.equal(speakable('（笑）'), ''); });
+test('wav 讀寫、換取樣率、嘴巴', async () => { const x = loud(0.5), r = readWav(Buffer.from(await wav(x, 16000).arrayBuffer())); assert.equal(r.rate, 16000); assert.equal(r.samples.length, 8000); assert.ok(Math.abs(r.samples[9] - 0.1) < 0.001); assert.equal(resample(x, 16000, 48000).length, 24000); assert.equal(mouth(r).length, 10); assert.throws(() => readWav(Buffer.from('<html>'))); });
+test('進場先說自己是 AI，說的時候有人講話也不會漏掉', async () => { const { s, said, notes } = room({ long: 60 }); const p = s.announce('我是小霧。我是 AI。'); await wait(20); s.take('a', '哈囉'); await p; await wait(200); s.stop(); assert.deepEqual(said, ['我是小霧。', '我是 AI。', '嗨。']); assert.ok(notes.some((n) => n.includes('已經說過'))); });

@@ -1,5 +1,5 @@
 // 角色的腦：整場通話開著同一個 Codex，不用每句重開，回話快很多。工具全部關掉，只會說話。
-// 環境變數 CALL_BRAIN=groq 改用 Groq（更快，但比較不像你的角色）；CALL_MODEL 指定 Codex 模型。
+// 通話程式加 --groq（或環境變數 CALL_BRAIN=groq）改用 Groq：更快，但比較容易答錯；CALL_MODEL 指定 Codex 模型。
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execFile } from 'node:child_process';
 import { chat } from '../room.js'; import { createSplitter } from './session.mjs';
 
@@ -52,7 +52,7 @@ function groq({ who, key, log }) {
 }
 
 /** scene 是這場的說明，例如「你在 Discord 語音頻道」 */
-export async function createBrain({ character, scene, key, kind = process.env.CALL_BRAIN || 'codex', log = console.log, engine }) {
+export async function createBrain({ character, scene, key, kind = process.argv.includes('--groq') ? 'groq' : process.env.CALL_BRAIN || 'codex', log = console.log, engine }) {
   const who = `${character}\n\n${RULES}\n\n這一場：${scene}`, e = engine || await (kind === 'groq' ? groq : codex)({ who, key, log }); let news = [], last = engine || kind === 'groq' ? Promise.resolve() : e.ask('（通話還沒開始，先輸出 [安靜]）', { signal: new AbortController().signal, onText() {} }).catch(() => {}); // 先暖身，第一句才不會慢
   return {
     note(line) { news.push(line.replace(/\s+/g, ' ').slice(0, 400)); if (news.length > 60) news.shift(); },

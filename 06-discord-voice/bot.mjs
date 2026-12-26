@@ -3,6 +3,7 @@
 //   node bot.mjs check                 檢查 discord-token.txt，印出邀請連結
 //   node bot.mjs start                 上線等人叫。在語音頻道裡打 /來 它就進來
 //   node bot.mjs start --chat <網址>    開自己的直播時用：順便讀直播聊天室
+//   最後加 --groq                       改用 Groq 想，回得更快，但比較容易答錯
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { PassThrough } from 'node:stream'; import { createRequire } from 'node:module';
 import { ready, startCall } from '../call/start.mjs'; import { resample } from '../call/voice.mjs';
 const TOKEN = fileURLToPath(new URL('../discord-token.txt', import.meta.url)), log = (t) => console.log(`${new Date().toTimeString().slice(0, 8)} ${t}`);
@@ -34,13 +35,13 @@ const COMMANDS = { 來: '請角色進你現在的語音頻道', 走: '請角色�
 const NOTICE = (name) => `大家好，我是${name}，我是 AI。我會聽這個頻道的聲音：語音會送到 Groq 轉成文字，再交給 AI 想怎麼回，文字會留在主人的電腦。不想被我聽，請打 /別聽我。要我安靜，打 /安靜。`;
 
 async function main([what, ...rest]) {
-  if (!['check', 'start'].includes(what)) return console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 5).join('\n').replace(/^\/\/ ?/gm, ''));
+  if (!['check', 'start'].includes(what)) return console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 6).join('\n').replace(/^\/\/ ?/gm, ''));
   const t = token();
   if (what === 'check') {
     const get = async (p) => { const r = await fetch('https://discord.com/api/v10' + p, { headers: { Authorization: 'Bot ' + t } }); if (!r.ok) throw Error(r.status === 401 ? '金鑰不對，請到 Discord 開發者網頁重設一次再貼上' : 'Discord 回報錯誤 ' + r.status); return r.json(); }, me = await get('/users/@me'), servers = await get('/users/@me/guilds');
     console.log(`金鑰有效，機器人叫「${me.username}」。\n把它邀進伺服器（只要看頻道、傳訊息、連線、說話四種權限）：\nhttps://discord.com/oauth2/authorize?client_id=${me.id}&scope=bot%20applications.commands&permissions=${1024n + 2048n + 1048576n + 2097152n}\n${servers.length ? '已經在：' + servers.map((s) => s.name).join('、') : '還沒進任何伺服器。'}`); return;
   }
-  const kit = await ready(), { Client, GatewayIntentBits: G, MessageFlags } = await import('discord.js'), V = await import('@discordjs/voice'), Opus = createRequire(import.meta.url)('opusscript'); const chat = rest[0] === '--chat' ? rest[1] : '', skip = new Set(); let call = null;
+  const kit = await ready(), { Client, GatewayIntentBits: G, MessageFlags } = await import('discord.js'), V = await import('@discordjs/voice'), Opus = createRequire(import.meta.url)('opusscript'); const chat = rest.includes('--chat') ? rest[rest.indexOf('--chat') + 1] || '' : '', skip = new Set(); let call = null;
   const client = new Client({ intents: [G.Guilds, G.GuildVoiceStates], allowedMentions: { parse: [] } }), shown = (m) => (m.displayName || m.user.username).replace(/\s+/g, ' ').slice(0, 20);
   const others = (ch) => [...ch.members.values()].filter((m) => m.id !== client.user.id).map((m) => ({ id: m.id, name: shown(m), ai: m.user.bot }));
   async function leave(why) { const c = call; if (!c) return; call = null; clearInterval(c.watch); c.talk?.stop(); c.ears?.stop(); try { c.connection.destroy(); } catch {} log('離開頻道：' + why); }

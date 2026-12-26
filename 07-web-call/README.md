@@ -36,6 +36,7 @@ node 07-web-call/call.mjs vdo
 
 ## 先知道
 
+- 預設用 Codex 想。想回得更快，最後加 `--groq`，差別看[第 6 集的比較](../06-discord-voice/README.md#用-codex-想還是用-groq-想)。
 - 網頁通話分不出是誰在說話，它只知道「有人」說了什麼。人多時請大家先叫它的名字。要分得出人，用第 6 集的 Discord。
 - 你和角色用同一台電腦時，你自己從平常的瀏覽器進會議，戴上耳機。角色的 Chrome 不會出聲。
 - Meet 改版時按鈕的字可能會變。它停在門口，就請你的 AI 助手看 `call.mjs` 裡的 `look`。

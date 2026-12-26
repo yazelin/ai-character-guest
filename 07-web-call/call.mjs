@@ -3,6 +3,7 @@
 //   node call.mjs <通話網址>                  進去聊天，結束或按 Ctrl+C 就離開
 //   node call.mjs vdo                        幫你開一間 VDO.Ninja，印出要給對方的網址
 //   node call.mjs <通話網址> --chat <直播網址>  順便讀自己的 YouTube 直播聊天室
+//   最後加 --groq                             改用 Groq 想，回得更快，但比較容易答錯
 import fs from 'node:fs'; import path from 'node:path'; import { randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { blank, connect, webUrl } from '../chrome.mjs'; import { ready, startCall } from '../call/start.mjs'; import { dataUrl, faces } from '../call/stage.mjs'; import { mouth } from '../call/voice.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = (t) => console.log(`${new Date().toTimeString().slice(0, 8)} ${t}`);
@@ -46,11 +47,12 @@ export async function join(url, { onAudio, onPlaces = () => {}, note = log, pati
     async play(s, { signal }) { if (signal.aborted) return; const b = Buffer.alloc(s.samples.length * 2); s.samples.forEach((x, i) => b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x)) * 32767), i * 2)); const quiet = () => void page.run(() => window.__call?.hush()).catch(() => {}); signal.addEventListener('abort', quiet, { once: true }); try { await page.run((d, r, m) => window.__call.play(d, r, m), b.toString('base64'), s.rate, mouth(s)); } finally { signal.removeEventListener('abort', quiet); } },
     async leave() { off = true; try { if (meet) { const at = await page.run(() => { const e = document.querySelector('[aria-label*="退出通話"],[aria-label*="Leave call"]'), r = e?.getBoundingClientRect(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; }); if (at) { await click(at); await wait(800); } } await page.send('Page.close'); } catch {} page.close(); } };
 }
-async function main([what, flag, live]) {
-  if (!what) return console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 5).join('\n').replace(/^\/\/ ?/gm, '')); let url = what; const kit = await ready();
+async function main([what, ...rest]) {
+  const live = rest.includes('--chat') ? rest[rest.indexOf('--chat') + 1] || '' : '';
+  if (!what) return console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 6).join('\n').replace(/^\/\/ ?/gm, '')); let url = what; const kit = await ready();
   if (what === 'vdo') { const r = vdoRoom(); url = r.role; console.log(`給對方加入的網址（不要公開）：\n${r.guest}\n\n放進 OBS「瀏覽器」來源的角色畫面（綠底，加上色鍵濾鏡）：\n${r.view}\n`); }
   let talk = null, inside = () => {}; const entered = new Promise((r) => { inside = r; }), room = await join(webUrl(url), { onPlaces: inside, onAudio: (id, x) => talk?.feed(id, x) }), stop = async () => { talk?.stop(); await room.leave(); setTimeout(() => process.exit(), 700); }; for (const s of ['SIGINT', 'SIGTERM']) process.once(s, stop);
-  talk = await startCall({ ...kit, chat: flag === '--chat' ? live : '', log, play: room.play, people: () => { const n = room.others(); return n === 1 ? [{ id: 'one', name: '對方' }] : null; }, scene: `你在網路語音通話裡，聽得到大家說話，但分不出是誰，所以每行都寫「有人」。${flag === '--chat' ? '這是主人的直播，標「直播留言」的是觀眾打的字。' : ''}` });
+  talk = await startCall({ ...kit, chat: live, log, play: room.play, people: () => { const n = room.others(); return n === 1 ? [{ id: 'one', name: '對方' }] : null; }, scene: `你在網路語音通話裡，聽得到大家說話，但分不出是誰，所以每行都寫「有人」。${live ? '這是主人的直播，標「直播留言」的是觀眾打的字。' : ''}` });
   void entered.then(() => wait(2000)).then(() => talk.announce(`大家好，我是${kit.who.name}，我是 AI。我會把大家的聲音轉成文字來聊天，不方便的話跟我說「${kit.who.name}先安靜」。`));
   log((await room.over) + '，離開通話。'); await stop();
 }

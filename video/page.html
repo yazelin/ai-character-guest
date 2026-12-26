@@ -32,7 +32,7 @@ const h = await mountLabPet($('pet'), { pet: true }), L = window.LAB.live, g = $
 // 一格一格算：外面每次把時鐘往前撥 1/30 秒再截圖，電腦再忙，影片也不會卡
 const T = await (await fetch(`/timeline/${EP}.json`)).json(), mood = { open: 'smile', pass: 'smile', end: 'smile' }; let at = 0, talking = false;
 window.total = T.total;
-window.step = (n) => {
+window.step = (n) => { for (const e of document.querySelectorAll('.flap')) e.style.visibility = [1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0][Math.floor(n / 4) % 11] ? 'visible' : 'hidden'; /* 示範嘴巴在動 */
   const t = n / 30;
   for (; at < T.events.length && T.events[at].t <= t; at++) {
     const e = T.events[at];

@@ -31,7 +31,7 @@ def cuts(x,ls,p):
         # 聽寫偶爾把句首的字時間標早，所以拿前四個字一起估，取偏晚的
         first=next(i for i,(_,n) in enumerate(want) if n==k);near=sorted(at,key=lambda i:abs(i-first-1.5))[:4];g=float(np.percentile([at[i]+(first-i)*rate for i in near],75))
         # 聽寫的時間會差幾分之一秒；句子之間停得比逗號久，所以附近停最久的優先
-        near=[r for r in runs if abs(r[0]-g)<1.2 and r[0]>out[-1]+.4];out.append(round((max(near,key=lambda r:min(r[1],.6)-abs(r[0]-g)*.4)[0] if near else g)-.05,3))
+        near=[r for r in runs if abs(r[0]-g)<.7 and r[0]>out[-1]+.4];out.append(round((max(near,key=lambda r:min(r[1],.6)-abs(r[0]-g)*.4)[0] if near else g)-.05,3))
     return out
 t=.1;ev=[];mix=[];cues=[];talk=[]
 for id,ls in json.loads((D/f'ep/{ep}.json').read_text()):

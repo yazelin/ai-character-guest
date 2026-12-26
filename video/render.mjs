@@ -15,9 +15,12 @@ try {
   await page.clock.pauseAt(new Date('2026-12-26T10:05:00')); const total = await page.evaluate(() => window.total), a = Math.round(+FROM * 30), z = Math.min(Math.floor(total * 30), Math.round(+TO * 30));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-ss', String(a / 30), '-i', `${D}build/${EP}/voice.wav`, '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-t', String((z - a) / 30), '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] }), end = once(ff, 'exit');
   const c = await page.context().newCDPSession(page), t0 = Date.now(); let ms = 0;
+  // 瀏覽器偶爾截圖會沒回應：一格等超過 15 秒就放棄，render-all.sh 會重來
+  let last = Date.now(); setInterval(() => { if (Date.now() - last > 15000) { console.error('瀏覽器沒回應，放棄這次'); ff.kill('SIGKILL'); X.kill(); b.close().catch(() => {}); setTimeout(() => process.exit(2), 1500); } }, 2000).unref();
   for (let n = 0; n < z; n++) {
+    last = Date.now();
     await page.evaluate((k) => window.step(k), n); const to = Math.round((n + 1) * 1000 / 30); await page.clock.runFor(to - ms); ms = to; if (n < a) continue;
     const { data } = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, clip: { x: 0, y: 0, width: 1280, height: 720, scale: 1.5 } }); if (!ff.stdin.write(Buffer.from(data, 'base64'))) await once(ff.stdin, 'drain');
   }
-  ff.stdin.end(); const [code] = await end; if (code) throw new Error('壓影片失敗'); console.log(`第 ${EP} 集 ${z - a} 格，每秒算 ${((z - a) / (Date.now() - t0) * 1000).toFixed(1)} 格`);
+  last = Infinity; ff.stdin.end(); const [code] = await end; if (code) throw new Error('壓影片失敗'); console.log(`第 ${EP} 集 ${z - a} 格，每秒算 ${((z - a) / (Date.now() - t0) * 1000).toFixed(1)} 格`);
 } finally { await b.close(); X.kill(); s.close(); }
